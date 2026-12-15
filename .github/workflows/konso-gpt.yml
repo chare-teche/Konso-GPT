@@ -1,0 +1,82 @@
+# Konso-GPT CI: unpack an uploaded zip, test the backend, build the Android APK.
+# Create this file ONCE at .github/workflows/konso-gpt.yml (GitHub web: Add file > Create new file).
+name: Konso-GPT
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack any uploaded zip
+        run: |
+          z=$(ls -t *.zip 2>/dev/null | head -1 || true)
+          if [ -z "$z" ]; then echo "No zip in repo root, skipping."; exit 0; fi
+          rm -rf /tmp/x && mkdir /tmp/x && unzip -q "$z" -d /tmp/x
+          d=/tmp/x
+          if [ "$(ls -A /tmp/x | wc -l)" = 1 ] && [ -d "/tmp/x/$(ls /tmp/x)" ]; then d="/tmp/x/$(ls /tmp/x)"; fi
+          rm -rf "$d/.github"   # the default token cannot push workflow files
+          git rm -q --cached "$z" && rm -f "$z"
+          cp -a "$d"/. .
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -m "Unpack project zip" && git push
+  backend:
+    needs: unpack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.repository.default_branch }}" }
+      - id: chk
+        run: test -f backend/requirements.txt && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+      - if: steps.chk.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: steps.chk.outputs.ok == 'true'
+        run: pip install -r backend/requirements.txt && python -m pytest backend/tests tools/tests -q
+  apk:
+    needs: unpack
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.repository.default_branch }}" }
+      - id: chk
+        run: test -f mobile/package.json && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+      - if: steps.chk.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - if: steps.chk.outputs.ok == 'true'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - if: steps.chk.outputs.ok == 'true'
+        name: Install and align Expo versions
+        working-directory: mobile
+        run: npm install && npx expo install --fix
+      - if: steps.chk.outputs.ok == 'true'
+        name: Type check (does not block the build)
+        working-directory: mobile
+        continue-on-error: true
+        run: npx tsc --noEmit
+      - if: steps.chk.outputs.ok == 'true'
+        name: Generate Android project
+        working-directory: mobile
+        run: npx expo prebuild --platform android --no-install --clean
+      - if: steps.chk.outputs.ok == 'true'
+        name: Build release APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - if: steps.chk.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: konso-gpt-apk, path: "mobile/android/app/build/outputs/apk/release/*.apk" }
+      - if: steps.chk.outputs.ok == 'true'
+        name: Publish APK to the "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Konso-GPT latest APK
+          prerelease: true
+          files: mobile/android/app/build/outputs/apk/release/*.apk
