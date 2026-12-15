@@ -1,0 +1,31 @@
+# Konso-GPT
+
+An offline-first Android app and API for learning, searching and preserving **Afaa Xonso (Konso)**.
+Its source is the *English – Afaa Xonso – Amharic School Dictionary* (2022, Borale Matewos).
+
+> **Accuracy rule:** Konso-GPT never invents Afaa Xonso. Every answer comes from a dictionary record, shows its source page,
+> and is labelled. All 3,415 extracted records are currently `NEEDS_REVIEW` until people check them.
+
+## What works today
+| Area | Status |
+|---|---|
+| Dictionary extraction (PDF to JSON/CSV, 2 sections) | Working, run on the full PDF. See `data/extraction_report.json` |
+| Android app: Home, Chat, Translate, Dictionary, Learn quiz, Community queue, Settings | Written. Builds in GitHub Actions. Not yet run on a device |
+| Backend API (FastAPI): search, translate, chat guard, contributions, admin review | Written. Core logic tested, API tests run in CI |
+| Dialects Faasha, Tuuro, Xolme | Kept as separate categories, **no data yet** |
+| Audio, speech, LLM provider, user accounts, admin dashboard, Alembic migrations | **Not built yet.** See PROJECT_PLAN.md |
+
+## Folders
+`mobile/` Expo app · `backend/` FastAPI · `tools/` extractor · `data/` review datasets · `docs/` documentation
+
+## Run the backend
+`cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload` (set `ADMIN_TOKEN` to enable review endpoints)
+
+## Run the app
+`cd mobile && npm install && npx expo install --fix && npx expo start`
+
+## Re-run the extraction
+`pip install pdfplumber && python tools/extract_dictionary.py path/to/dictionary.pdf data`
+
+## Build the APK on GitHub
+See docs/DEPLOYMENT.md. Push to `main`; the APK appears under Releases (tag `latest`) and in the Actions run artifacts.

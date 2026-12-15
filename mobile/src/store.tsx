@@ -1,0 +1,25 @@
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useColorScheme } from 'react-native';
+import { light, dark, Theme } from './theme';
+
+export type Contribution = { id: string; kind: string; english: string; xonso: string; amharic: string; dialect: string; note: string; at: string };
+type State = { theme: 'light' | 'dark' | 'system'; dialect: string; apiUrl: string; scale: number; answered: number; correct: number; best: number; queue: Contribution[] };
+const DEFAULT: State = { theme: 'system', dialect: 'Karatte', apiUrl: '', scale: 1, answered: 0, correct: 0, best: 0, queue: [] };
+const KEY = 'konso-gpt/state/v1';
+type Ctx = { s: State; set: (p: Partial<State>) => void; t: Theme; reset: () => void; ready: boolean };
+const C = createContext<Ctx>(null as unknown as Ctx);
+export const useApp = () => useContext(C);
+
+export function Provider({ children }: { children: React.ReactNode }) {
+  const [s, setS] = useState<State>(DEFAULT);
+  const [ready, setReady] = useState(false);
+  const sys = useColorScheme();
+  useEffect(() => {
+    AsyncStorage.getItem(KEY).then((v) => { if (v) setS({ ...DEFAULT, ...JSON.parse(v) }); }).catch(() => {}).finally(() => setReady(true));
+  }, []);
+  const set = useCallback((p: Partial<State>) => setS((o) => { const n = { ...o, ...p }; AsyncStorage.setItem(KEY, JSON.stringify(n)).catch(() => {}); return n; }), []);
+  const reset = useCallback(() => { setS(DEFAULT); AsyncStorage.removeItem(KEY).catch(() => {}); }, []);
+  const t = (s.theme === 'system' ? sys : s.theme) === 'dark' ? dark : light;
+  return <C.Provider value={{ s, set, t, reset, ready }}>{children}</C.Provider>;
+}

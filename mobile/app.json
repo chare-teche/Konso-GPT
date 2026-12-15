@@ -1,0 +1,3 @@
+{ "expo": { "name": "Konso-GPT", "slug": "konso-gpt", "version": "0.1.0", "scheme": "konsogpt", "orientation": "portrait",
+  "userInterfaceStyle": "automatic", "newArchEnabled": false, "plugins": ["expo-router"],
+  "android": { "package": "org.konso.konsogpt" }, "ios": { "bundleIdentifier": "org.konso.konsogpt" } } }

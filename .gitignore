@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+mobile/android/
+mobile/ios/
+*.db
+__pycache__/
+.env
+*.keystore
