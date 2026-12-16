@@ -5,7 +5,7 @@
 | Passwords, tokens, rate limiter | backend/tests/test_auth.py | 3 of 3 passed locally |
 | Extractor parsing | tools/tests/test_extractor.py | 4 of 4 passed locally |
 | API: accounts, roles, consent refusal, audio, admin, deletion | backend/tests/test_core.py::test_api_endpoints | Not run locally; runs in GitHub Actions |
-| App logic: entry count 3,411 intact, search in 3 languages, no-match guard, 7 lessons backed by dictionary | mobile/scripts/logic-check.sh | Passed locally |
+| App logic: entry count 3,411 intact, search in 3 languages, no-match guard, 7 lessons, streaks, points, levels, achievements | mobile/scripts/logic-check.sh | Passed locally |
 | Mobile TypeScript | CI `tsc --noEmit` | Syntax checked only; full type check and device run pending |
 Run: `python -m pytest backend/tests tools/tests -q`
 Not done: native-speaker evaluation, retrieval precision/recall on a reviewed set, mobile UI tests, offline tests on a device.

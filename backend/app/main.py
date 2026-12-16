@@ -4,7 +4,7 @@ from typing import Literal, Optional
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import create_engine, String, Text, DateTime, Integer
+from sqlalchemy import create_engine, String, Text, DateTime, Integer, Boolean, inspect, text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 from .search import search
 from .rag import answer, llm_explain
@@ -28,6 +28,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(200), unique=True)
     password_hash: Mapped[str] = mapped_column(String(300))
     role: Mapped[str] = mapped_column(String(20), default="user")   # user | reviewer | admin
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_login: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=now)
 
 class Contribution(Base):
@@ -77,11 +79,23 @@ class AuditLog(Base):
     target: Mapped[str] = mapped_column(String(100), default="")
     at: Mapped[dt.datetime] = mapped_column(DateTime, default=now)
 
+class UsageLog(Base):
+    __tablename__ = "usage_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))   # search | translate | chat
+    at: Mapped[dt.datetime] = mapped_column(DateTime, default=now)
+
 Base.metadata.create_all(engine)
+def _migrate():
+    cols = {c["name"] for c in inspect(engine).get_columns("users")}
+    with engine.begin() as cx:
+        if "active" not in cols: cx.execute(text("ALTER TABLE users ADD COLUMN active BOOLEAN DEFAULT TRUE"))
+        if "last_login" not in cols: cx.execute(text("ALTER TABLE users ADD COLUMN last_login TIMESTAMP"))
+_migrate()
 ENTRIES = load_entries()
 DIALECTS = ["Karatte", "Faasha", "Tuuro", "Xolme"]
 Dialect = Literal["Karatte", "Faasha", "Tuuro", "Xolme"]
-app = FastAPI(title="Konso-GPT API", version="0.2.0")
+app = FastAPI(title="Konso-GPT API", version="0.4.0")
 
 def db():
     s = SessionLocal()
@@ -94,7 +108,8 @@ def audit(s: Session, actor, action: str, target: str = ""):
 def user_from(authorization: str, s: Session):
     if not authorization.startswith("Bearer "): return None
     d = read_token(authorization[7:], SECRET)
-    return s.get(User, d["uid"]) if d else None
+    u = s.get(User, d["uid"]) if d else None
+    return u if u and u.active is not False else None
 
 def optional_user(authorization: str = Header(default=""), s: Session = Depends(db)): return user_from(authorization, s)
 def current_user(u=Depends(optional_user)):
@@ -127,19 +142,22 @@ def health(): return {"ok": True, "entries": len(ENTRIES)}
 
 @app.get("/dictionary/search")
 def dict_search(q: str = Query(min_length=1, max_length=100), lang: Literal["any", "en", "xon", "am"] = "any",
-                dialect: Optional[str] = None, limit: int = Query(20, ge=1, le=50)):
+                dialect: Optional[str] = None, limit: int = Query(20, ge=1, le=50), s: Session = Depends(db)):
+    s.add(UsageLog(kind="search")); s.commit()
     return {"results": search(ENTRIES, q, lang, dialect, limit)}
 
 @app.get("/dictionary/dialects")
 def dialects(): return {"dialects": [{"name": d, "entries": sum(e["dialect"] == d for e in ENTRIES)} for d in DIALECTS]}
 
 @app.post("/translate")
-def translate(body: TranslateIn):
+def translate(body: TranslateIn, s: Session = Depends(db)):
+    s.add(UsageLog(kind="translate")); s.commit()
     res = search(ENTRIES, body.text, body.source, body.dialect, 5)
     return {"results": res, "found": bool(res), "message": None if res else "No dictionary entry found. Not guessing; consider submitting a contribution."}
 
 @app.post("/chat")
-def chat(body: ChatIn):
+def chat(body: ChatIn, s: Session = Depends(db)):
+    s.add(UsageLog(kind="chat")); s.commit()
     r = answer(ENTRIES, body.message, body.dialect)
     if r["sources"] and os.environ.get("LLM_API_KEY"):
         try: r["explanation"] = llm_explain(body.message, r["answer"])
@@ -170,6 +188,8 @@ def login(body: AuthIn, request: Request, s: Session = Depends(db)):
     _limit(request)
     u = s.query(User).filter(User.email == body.email.strip().lower()).first()
     if not u or not verify_password(body.password, u.password_hash): raise HTTPException(401, "Wrong email or password")
+    if u.active is False: raise HTTPException(403, "This account is suspended")
+    u.last_login = now(); s.commit()
     return {"token": make_token(u.id, SECRET), "email": u.email, "role": u.role}
 
 @app.get("/auth/me")
@@ -283,7 +303,7 @@ def delete_audio(aid: int, u: User = Depends(current_user), s: Session = Depends
 # ---------- admin ----------
 @app.get("/admin/users")
 def users(_=Depends(admin), s: Session = Depends(db)):
-    return [{"id": u.id, "email": u.email, "role": u.role} for u in s.query(User).order_by(User.id).all()]
+    return [{"id": u.id, "email": u.email, "role": u.role, "active": u.active is not False, "last_login": u.last_login.isoformat() if u.last_login else None} for u in s.query(User).order_by(User.id).all()]
 
 @app.patch("/admin/users/{uid}/role")
 def set_role(uid: int, role: Literal["user", "reviewer", "admin"], a=Depends(admin), s: Session = Depends(db)):
@@ -291,6 +311,32 @@ def set_role(uid: int, role: Literal["user", "reviewer", "admin"], a=Depends(adm
     if not u: raise HTTPException(404, "Not found")
     u.role = role; s.commit(); audit(s, who(a), "set_role", f"user:{uid}={role}")
     return {"id": uid, "role": role}
+
+@app.patch("/admin/users/{uid}/active")
+def set_active(uid: int, active: bool, a=Depends(admin), s: Session = Depends(db)):
+    u = s.get(User, uid)
+    if not u: raise HTTPException(404, "Not found")
+    if not isinstance(a, str) and a.id == uid: raise HTTPException(400, "You cannot suspend your own account")
+    u.active = active; s.commit(); audit(s, who(a), "restore_user" if active else "suspend_user", f"user:{uid}")
+    return {"id": uid, "active": active}
+
+@app.get("/admin/stats")
+def stats(_=Depends(admin), s: Session = Depends(db)):
+    day = lambda n: now() - dt.timedelta(days=n)
+    usage = lambda kind, n=None: s.query(func.count(UsageLog.id)).filter(UsageLog.kind == kind, *( [UsageLog.at >= day(n)] if n else [])).scalar()
+    pending = lambda M: s.query(func.count(M.id)).filter(M.status == "PENDING").scalar()
+    return {
+        "users_total": s.query(func.count(User.id)).scalar(),
+        "users_active_7d": s.query(func.count(User.id)).filter(User.last_login >= day(7)).scalar(),
+        "users_new_7d": s.query(func.count(User.id)).filter(User.created_at >= day(7)).scalar(),
+        "users_suspended": s.query(func.count(User.id)).filter(User.active == False).scalar(),  # noqa: E712
+        "ai_requests": {"total": usage("chat"), "last_7d": usage("chat", 7)},
+        "translations": {"total": usage("translate"), "last_7d": usage("translate", 7)},
+        "dictionary_searches": {"total": usage("search"), "last_7d": usage("search", 7)},
+        "pending": {"contributions": pending(Contribution), "reviews": pending(Review), "audio": pending(AudioFile)},
+        "dictionary_entries": len(ENTRIES),
+        "health": {"database": "ok", "llm_configured": bool(os.environ.get("LLM_API_KEY")), "audio_dir_writable": os.access(AUDIO_DIR, os.W_OK)},
+    }
 
 @app.get("/admin/audit")
 def audit_log(_=Depends(admin), s: Session = Depends(db)):

@@ -1,4 +1,11 @@
 # Changelog
+## 0.4.0
+- Brand: original emblem, launcher and adaptive icons, splash, wordmark, SVG, brand kit and generator script.
+- Design: navy, gold and orange palette with coloured feature cards; reduced-motion support; skeleton and pop-in animations.
+- App: onboarding, More hub, favourites, progress with streaks, points, levels and 11 achievements, profile, about and support.
+- Chat: persistent history, regenerate, clear, helpful or not helpful, report to reviewers. Translate: recent translations. Home: greeting, phrase to try, continue learning, recent chats.
+- Backend: usage statistics, suspend and restore users, last login, light migration. Admin dashboard restyled with a Dashboard tab.
+- Docs: architecture report, roadmap with honest status of all 20 requested screens, brand guide.
 ## 0.3.0
 - Design system: dark theme by default with warm orange accents (light theme kept), shared tokens in `mobile/src/theme.ts`.
 - One button component with primary, secondary, outline, selected, disabled and loading states, plus icon button, chips, choice (quiz) buttons, sheet, picker, search field, empty state, copy button, word-detail sheet.

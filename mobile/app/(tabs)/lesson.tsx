@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Text, View, Animated } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen, Card, Chip, ChipRow, Btn, Choice, s as st } from '../../src/ui';
@@ -9,7 +9,7 @@ import { ENTRIES, Entry, SOURCE } from '../../src/dictionary';
 
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 export default function Lesson() {
-  const { t, s, set } = useApp();
+  const { t, s, set, update, touch } = useApp();
   const { id } = useLocalSearchParams<{ id: string }>();
   const lesson = LESSONS.find((l) => l.id === id) || LESSONS[0];
   const items = useMemo(() => lessonEntries(lesson), [lesson.id]);
@@ -27,8 +27,9 @@ export default function Lesson() {
     return shuffle(o);
   }, [qi, order]);
   const finished = qi >= order.length && order.length > 0;
+  useEffect(() => { update((o) => ({ lastLesson: lesson.id, lessonDone: o.lessonDone[lesson.id] === undefined ? { ...o.lessonDone, [lesson.id]: 0 } : o.lessonDone })); }, [lesson.id]);
   function choose(e: Entry) {
-    if (picked) return;
+    if (picked) return; touch();
     setPicked(e.x);
     if (e.x === q.x) { setScore(score + 1); pop.run(); } else shake.run();
   }
@@ -52,7 +53,7 @@ export default function Lesson() {
         <Text style={{ color: t.mute, fontSize: 12 }}>{SOURCE}, p. {c.g}</Text>
         <View style={st.row}>
           <View style={{ flex: 1 }}><Btn ghost label="Previous" disabled={i === 0} onPress={() => { setFlipped(false); setI(i - 1); }} /></View>
-          <View style={{ flex: 1 }}><Btn label="Next" disabled={i >= items.length - 1} onPress={() => { setFlipped(false); setI(i + 1); }} /></View>
+          <View style={{ flex: 1 }}><Btn label="Next" disabled={i >= items.length - 1} onPress={() => { touch(); setFlipped(false); setI(i + 1); }} /></View>
         </View>
       </>) : null}
       {mode === 'quiz' && q && !finished ? (<>

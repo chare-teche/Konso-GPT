@@ -15,6 +15,8 @@ Interactive docs at `/docs` when the server runs.
 | POST | /reviews | login required; staff list with GET and decide with PATCH |
 | POST | /audio | login required, multipart, **refused unless consent=true**; staff GET /audio, GET /audio/{id}/file, PATCH decision; owner or admin DELETE |
 | GET | /admin/users, /admin/audit, /admin/export | admin only; PATCH /admin/users/{id}/role |
+| GET | /admin/stats | admin: users, active users, new registrations, AI requests, translations, searches, pending queues, health |
+| PATCH | /admin/users/{id}/active?active=true/false | admin: suspend or restore (suspended users cannot log in) |
 | GET | /admin | web dashboard |
 Staff = reviewer or admin. `/chat` adds an `explanation` field when `LLM_API_KEY` is set.
 Not yet built: email verification, password reset.

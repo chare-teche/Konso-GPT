@@ -16,7 +16,7 @@ function question(): { q: Entry; opts: Entry[] } {
   return { q, opts: opts.sort(() => Math.random() - 0.5) };
 }
 export default function Learn() {
-  const { t, s, set } = useApp();
+  const { t, s, set, touch } = useApp();
   const [n, setN] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -24,7 +24,7 @@ export default function Learn() {
   const shake = useShake(); const pop = usePop();
   const right = picked === cur.q.x;
   function choose(o: Entry) {
-    if (picked) return;
+    if (picked) return; touch();
     const ok = o.x === cur.q.x; setPicked(o.x);
     if (ok) pop.run(); else shake.run();
     const st = ok ? streak + 1 : 0; setStreak(st);

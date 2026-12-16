@@ -2,7 +2,7 @@
   "expo": {
     "name": "Konso-GPT",
     "slug": "konso-gpt",
-    "version": "0.1.0",
+    "version": "0.4.0",
     "scheme": "konsogpt",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -19,7 +19,8 @@
     "android": {
       "package": "org.konso.konsogpt",
       "adaptiveIcon": {
-        "backgroundColor": "#B4491F"
+        "foregroundImage": "./assets/brand/adaptive-icon.png",
+        "backgroundColor": "#0A1020"
       },
       "softwareKeyboardLayoutMode": "resize"
     },
@@ -27,7 +28,13 @@
       "bundleIdentifier": "org.konso.konsogpt"
     },
     "splash": {
-      "backgroundColor": "#14110E"
+      "image": "./assets/brand/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A1020"
+    },
+    "icon": "./assets/brand/icon.png",
+    "web": {
+      "favicon": "./assets/brand/favicon.png"
     }
   }
 }

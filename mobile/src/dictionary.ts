@@ -2,6 +2,8 @@ import raw from '../assets/dictionary.json';
 export type Entry = { i: string; e: string; p: string; x: string; a: string; g: number; t: string };
 export type Lang = 'en' | 'xon' | 'am';
 export const ENTRIES = raw as Entry[];
+export const BY_ID = new Map(ENTRIES.map((e) => [e.i, e] as [string, Entry]));
+export const findEntry = (english: string) => ENTRIES.find((e) => e.e.toLowerCase() === english && !/[()]/.test(e.x));
 export const LANG_NAME: Record<Lang, string> = { en: 'English', xon: 'Afaa Xonso', am: 'አማርኛ' };
 const FIELD: Record<Lang, 'e' | 'x' | 'a'> = { en: 'e', xon: 'x', am: 'a' };
 export const SOURCE = 'English – Afaa Xonso – Amharic School Dictionary (2022)';

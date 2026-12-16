@@ -167,7 +167,8 @@ export function Picker<K extends string>({ label, value, options, onChange }: { 
   );
 }
 export function WordDetail({ e, onClose, onCorrect }: { e: Entry | null; onClose: () => void; onCorrect?: (e: Entry) => void }) {
-  const { t, s } = useApp();
+  const { t, s, toggleFav } = useApp();
+  const fav = !!e && s.favorites.includes(e.i);
   const row = (k: string, v: string) => <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}><Text style={{ color: t.mute }}>{k}</Text><Text style={{ color: t.ink, flexShrink: 1, textAlign: 'right' }}>{v}</Text></View>;
   return (
     <Sheet visible={!!e} onClose={onClose} title="Word details">
@@ -183,6 +184,7 @@ export function WordDetail({ e, onClose, onCorrect }: { e: Entry | null; onClose
         </View>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <CopyBtn size="md" label="Copy entry" text={`${e.x} — ${e.e}${e.p ? ` (${e.p})` : ''} — ${e.a}\n${SOURCE}, p. ${e.g}`} />
+          {e ? <Btn variant={fav ? 'selected' : 'outline'} icon={fav ? 'star' : 'star-outline'} label={fav ? 'Saved' : 'Add to favourites'} onPress={() => toggleFav(e.i)} /> : null}
           {onCorrect ? <Btn variant="secondary" icon="create-outline" label="Suggest correction" onPress={() => { onClose(); onCorrect(e); }} /> : null}
         </View>
       </>) : null}
@@ -190,12 +192,13 @@ export function WordDetail({ e, onClose, onCorrect }: { e: Entry | null; onClose
   );
 }
 export function EntryCard({ e, onCorrect, onOpen, delay = 0 }: { e: Entry; onCorrect?: () => void; onOpen?: () => void; delay?: number }) {
-  const { t, s } = useApp();
+  const { t, s, toggleFav } = useApp();
+  const fav = s.favorites.includes(e.i);
   const inner = (
     <Card delay={delay} style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <Text style={{ color: t.accent, fontSize: 22 * s.scale, fontWeight: '700', flexShrink: 1 }}>{e.x}</Text>
-        {onOpen ? <Ionicons name="chevron-forward" size={18} color={t.mute} /> : null}
+        <IconBtn icon={fav ? 'star' : 'star-outline'} label={fav ? 'Remove from favourites' : 'Add to favourites'} variant={fav ? 'tonal' : 'plain'} onPress={() => toggleFav(e.i)} />
       </View>
       <Text style={{ color: t.ink, fontSize: 17 * s.scale }}>{e.a}</Text>
       <Text style={{ color: t.mute, fontSize: 14 }}>{e.e}{e.p ? `  ·  ${e.p}` : ''}  ·  p. {e.g}</Text>

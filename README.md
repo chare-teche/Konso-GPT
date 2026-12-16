@@ -1,4 +1,5 @@
 # Konso-GPT
+*Learn • Speak • Preserve — Our Language, Our Heritage, Our Pride.* By Chare Tech.
 
 An offline-first Android app and API for learning, searching and preserving **Afaa Xonso (Konso)**.
 Its source is the *English – Afaa Xonso – Amharic School Dictionary* (2022, Borale Matewos).
@@ -33,3 +34,5 @@ See docs/DEPLOYMENT.md. Push to `main`; the APK appears under Releases (tag `lat
 ## Server settings (environment variables, never in GitHub)
 `SECRET_KEY` (token signing), `ADMIN_EMAIL` (this email becomes admin when it registers), `ADMIN_TOKEN` (optional bootstrap), `DATABASE_URL`, `AUDIO_DIR`,
 `LLM_API_KEY` and `LLM_MODEL` (optional AI explanations; the key stays on the server). Open `/admin` on the server for the review dashboard.
+
+See docs/ROADMAP.md for the status of every requested screen and feature, docs/ARCHITECTURE_REPORT.md for how it is built, and docs/BRAND.md for the identity.

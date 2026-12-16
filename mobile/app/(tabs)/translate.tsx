@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Text, View, TextInput, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { useRef } from 'react';
@@ -9,7 +9,7 @@ import { search, Lang, LANG_NAME, Entry, SOURCE } from '../../src/dictionary';
 
 const LANGS: { k: Lang; label: string }[] = [{ k: 'en', label: LANG_NAME.en }, { k: 'xon', label: LANG_NAME.xon }, { k: 'am', label: LANG_NAME.am }];
 export default function Translate() {
-  const { t, s } = useApp();
+  const { t, s, update, touch } = useApp();
   const [from, setFrom] = useState<Lang>('en'); const [to, setTo] = useState<Lang>('xon');
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<Entry | null>(null);
@@ -19,6 +19,11 @@ export default function Translate() {
   const pickFrom = (l: Lang) => { if (l === to) setTo(from); setFrom(l); };
   const pickTo = (l: Lang) => { if (l === from) setFrom(to); setTo(l); };
   const swap = () => { setFrom(to); setTo(from); Animated.timing(spin, { toValue: 1, duration: 280, useNativeDriver: true }).start(() => spin.setValue(0)); };
+  useEffect(() => {
+    if (q.trim().length < 2 || !res.length) return;
+    const id = setTimeout(() => { touch(); update((o) => ({ tHistory: [{ q: q.trim(), from, to }, ...o.tHistory.filter((h) => !(h.q === q.trim() && h.from === from && h.to === to))].slice(0, 12) })); }, 1600);
+    return () => clearTimeout(id);
+  }, [q, from, to, res.length]);
   const correct = (e: Entry) => router.push({ pathname: '/community', params: { en: e.e, x: e.x, am: e.a } });
   return (
     <Screen title="Translate" sub="Only from dictionary records. Nothing is invented">
@@ -51,7 +56,10 @@ export default function Translate() {
           </View>
         </FadeIn>
       ) : q ? <EmptyState icon="help-circle-outline" title="No dictionary entry found" text="Konso-GPT will not guess a translation. You can submit this word in Community for native-speaker review." />
-        : <EmptyState icon="language-outline" title="Type a word to translate" text="Choose the languages above, then type. Every result shows its dictionary page." />}
+        : (<>
+          <EmptyState icon="language-outline" title="Type a word to translate" text="Choose the languages above, then type. Every result shows its dictionary page." />
+          {s.tHistory.length ? (<View style={{ gap: 8 }}><SectionLabel c="Recent translations" /><ChipRow>{s.tHistory.map((h) => <Chip key={`${h.q}${h.from}${h.to}`} icon="time-outline" label={h.q} onPress={() => { setFrom(h.from as Lang); setTo(h.to as Lang); setQ(h.q); }} />)}</ChipRow></View>) : null}
+        </>)}
       <WordDetail e={sel} onClose={() => setSel(null)} onCorrect={correct} />
     </Screen>
   );

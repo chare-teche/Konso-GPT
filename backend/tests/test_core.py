@@ -70,6 +70,18 @@ def test_api_endpoints(tmp_path, monkeypatch):
     assert len(c.get("/admin/users", headers=H(adm)).json()) == 2
     assert any(r["action"] == "contribution_approved" for r in c.get("/admin/audit", headers=H(adm)).json())
     assert c.get("/admin").status_code == 200
+    st = c.get("/admin/stats", headers=H(adm)).json()
+    assert st["users_total"] == 2 and st["ai_requests"]["total"] >= 1 and st["translations"]["total"] >= 1 and st["dictionary_searches"]["total"] >= 1
+    assert c.get("/admin/stats", headers=H(usr)).status_code == 403
+    # suspend and restore
+    uid = [u for u in c.get("/admin/users", headers=H(adm)).json() if u["email"] == "a@example.org"][0]["id"]
+    assert c.patch(f"/admin/users/{uid}/active", params={"active": "false"}, headers=H(adm)).json()["active"] is False
+    assert c.post("/auth/login", json={"email": "a@example.org", "password": "longpassword2"}).status_code == 403
+    assert c.get("/auth/me", headers=H(usr)).status_code == 401
+    admin_id = [u for u in c.get("/admin/users", headers=H(adm)).json() if u["email"] == "boss@example.org"][0]["id"]
+    assert c.patch(f"/admin/users/{admin_id}/active", params={"active": "false"}, headers=H(adm)).status_code == 400
+    assert c.patch(f"/admin/users/{uid}/active", params={"active": "true"}, headers=H(adm)).json()["active"] is True
+    usr = c.post("/auth/login", json={"email": "a@example.org", "password": "longpassword2"}).json()
     # account deletion removes recordings
     assert c.delete("/auth/me", headers=H(usr)).json()["deleted"]
     assert c.get(f"/audio/{aid}/file", headers=H(adm)).status_code == 404

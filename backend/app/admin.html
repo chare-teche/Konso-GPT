@@ -1,23 +1,40 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Konso-GPT Admin</title>
-<style>body{font:15px/1.4 system-ui,sans-serif;margin:0;background:#FBF7F0;color:#1F1B16}main{max-width:900px;margin:auto;padding:16px}
-input,button,select{font:inherit;padding:10px;border-radius:8px;border:1px solid #D9CCB6}button{background:#B4491F;color:#fff;border:0;cursor:pointer}button.g{background:#fff;color:#1F1B16;border:1px solid #D9CCB6}
-.c{background:#fff;border:1px solid #E6DCCB;border-radius:12px;padding:12px;margin:8px 0}.t{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.m{color:#5C5246;font-size:13px}</style></head>
-<body><main><h1>Konso-GPT admin</h1><div id="login" class="c"><input id="e" placeholder="Email" autocomplete="username"> <input id="p" type="password" placeholder="Password" autocomplete="current-password"> <button id="go">Log in</button> <span id="msg" class="m"></span></div>
+<style>:root{--bg:#0A1020;--card:#111B33;--card2:#17233F;--line:#27375C;--ink:#F5F1E8;--mute:#A8B3CC;--ac:#FF8A1F;--gold:#F6C453}
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0}h1 span{color:var(--gold)}header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+input,button{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-height:44px}
+button{background:var(--ac);color:#1A0F00;border:0;font-weight:600;cursor:pointer}button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}button.s{background:#3B1F25;color:#F6AFA0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0}.t{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.m{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.k{font-size:30px;font-weight:700;color:var(--gold)}.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;background:var(--card2);margin-right:6px}
+.ok{color:#7FE0B0}.bad{color:#F6AFA0}</style></head>
+<body><main><header><h1>Konso<span>-GPT</span> admin</h1><span class="m">Learn • Speak • Preserve</span></header>
+<div id="login" class="c"><input id="e" placeholder="Email" autocomplete="username" aria-label="Email"> <input id="p" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"> <button id="go">Log in</button> <span id="msg" class="m" role="status"></span></div>
 <div id="app" hidden><div class="t" id="tabs"></div><div id="list"></div></div></main>
 <script>
-let T="",tab="contributions";const $=i=>document.getElementById(i);
+let T="",tab="dashboard";const $=i=>document.getElementById(i);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
-async function api(path,method="GET"){const r=await fetch(path,{method,headers:{Authorization:"Bearer "+T}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j}
-$("go").onclick=async()=>{try{const r=await fetch("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("e").value,password:$("p").value})});const j=await r.json();if(!r.ok)throw new Error(j.detail);T=j.token;$("login").hidden=true;$("app").hidden=false;tabs()}catch(x){$("msg").textContent=String(x.message)}};
-const TABS=["contributions","reviews","audio","users","audit"];
+async function api(path,method="GET"){const r=await fetch(path,{method,headers:{Authorization:"Bearer "+T}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:r.status);return j}
+$("go").onclick=async()=>{try{const r=await fetch("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("e").value,password:$("p").value})});const j=await r.json();if(!r.ok)throw new Error(j.detail);if(j.role==="user")throw new Error("This account is not a reviewer or admin");T=j.token;$("login").hidden=true;$("app").hidden=false;tabs()}catch(x){$("msg").textContent=String(x.message)}};
+const TABS=["dashboard","contributions","reviews","audio","users","audit"];
 function tabs(){const t=$("tabs");t.replaceChildren();TABS.forEach(n=>{const b=el("button",n,n===tab?"":"g");b.onclick=()=>{tab=n;tabs()};t.append(b)});load()}
+function card(label,value,sub){const c=el("div",undefined,"c");c.append(el("div",value,"k"),el("div",label),el("div",sub||"","m"));return c}
+async function dash(L){const s=await api("/admin/stats");const g=el("div",undefined,"grid");
+ g.append(card("Total users",s.users_total,s.users_new_7d+" new in 7 days"),card("Active users (7 days)",s.users_active_7d,s.users_suspended+" suspended"),
+  card("AI requests",s.ai_requests.total,s.ai_requests.last_7d+" in 7 days"),card("Translations",s.translations.total,s.translations.last_7d+" in 7 days"),
+  card("Dictionary searches",s.dictionary_searches.total,s.dictionary_searches.last_7d+" in 7 days"),card("Dictionary entries",s.dictionary_entries,"all marked not yet reviewed until approved"),
+  card("Waiting for review",s.pending.contributions+s.pending.reviews+s.pending.audio,s.pending.contributions+" suggestions · "+s.pending.reviews+" reviews · "+s.pending.audio+" recordings"));
+ const h=el("div",undefined,"c");h.append(el("b","System health"),el("div","Database: "+s.health.database,s.health.database==="ok"?"ok":"bad"),el("div","AI provider configured: "+(s.health.llm_configured?"yes":"no (chat uses the dictionary only)")),el("div","Audio storage writable: "+(s.health.audio_dir_writable?"yes":"no"),s.health.audio_dir_writable?"ok":"bad"));
+ L.replaceChildren(g,h)}
 async function load(){const L=$("list");L.replaceChildren(el("p","Loading…","m"));try{
+ if(tab==="dashboard"){await dash(L);return}
  const path={contributions:"/contributions",reviews:"/reviews",audio:"/audio",users:"/admin/users",audit:"/admin/audit"}[tab];const rows=await api(path);L.replaceChildren();
  if(!rows.length)L.append(el("p","Nothing here.","m"));
  rows.forEach(r=>{const c=el("div",undefined,"c");c.append(el("div",Object.entries(r).filter(([k])=>k!=="id").map(([k,v])=>k+": "+v).join(" · ")));
   const base={contributions:"/contributions/",reviews:"/reviews/",audio:"/audio/"}[tab];
   if(base){["APPROVED","REJECTED"].forEach(d=>{const b=el("button",d.toLowerCase(),d==="REJECTED"?"g":"");b.onclick=async()=>{await api(base+r.id+"?decision="+d,"PATCH");load()};c.append(b," ")})}
   if(tab==="audio"){const a=document.createElement("audio");a.controls=true;fetch("/audio/"+r.id+"/file",{headers:{Authorization:"Bearer "+T}}).then(x=>x.blob()).then(b=>{a.src=URL.createObjectURL(b)});c.append(a)}
-  if(tab==="users"){["user","reviewer","admin"].forEach(ro=>{const b=el("button",ro,ro===r.role?"":"g");b.onclick=async()=>{await api("/admin/users/"+r.id+"/role?role="+ro,"PATCH");load()};c.append(b," ")})}
+  if(tab==="users"){["user","reviewer","admin"].forEach(ro=>{const b=el("button",ro,ro===r.role?"":"g");b.onclick=async()=>{try{await api("/admin/users/"+r.id+"/role?role="+ro,"PATCH");load()}catch(x){alert(x.message)}};c.append(b," ")});
+   const sb=el("button",r.active?"suspend":"restore",r.active?"s":"g");sb.onclick=async()=>{try{await api("/admin/users/"+r.id+"/active?active="+(!r.active),"PATCH");load()}catch(x){alert(x.message)}};c.append(sb)}
   L.append(c)})}catch(x){L.replaceChildren(el("p",String(x.message),"m"))}}
 </script></body></html>
