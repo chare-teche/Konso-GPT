@@ -32,7 +32,7 @@ export function search(q: string, lang: Lang | 'any' = 'any', limit = 30): Entry
   hits.sort((a, b) => b.s - a.s || a.e.e.length - b.e.e.length || a.e.e.localeCompare(b.e.e));
   return hits.slice(0, limit).map((h) => h.e);
 }
-export type Reply = { text: string; found: boolean; sources: Entry[] };
+export type Reply = { text: string; found: boolean; sources: Entry[]; explanation?: string };
 // Retrieval-first reply: built only from dictionary records, never invented.
 export function reply(message: string): Reply {
   const hits = search(message.replace(/^[\s"'“”]+|[\s?.!"'“”]+$/g, ''), 'any', 3);

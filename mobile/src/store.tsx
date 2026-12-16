@@ -4,8 +4,10 @@ import { useColorScheme } from 'react-native';
 import { light, dark, Theme } from './theme';
 
 export type Contribution = { id: string; kind: string; english: string; xonso: string; amharic: string; dialect: string; note: string; at: string };
-type State = { theme: 'light' | 'dark' | 'system'; dialect: string; apiUrl: string; scale: number; answered: number; correct: number; best: number; queue: Contribution[] };
-const DEFAULT: State = { theme: 'system', dialect: 'Karatte', apiUrl: '', scale: 1, answered: 0, correct: 0, best: 0, queue: [] };
+export type ReviewRec = { id: string; decision: string; english: string; xonso: string; amharic: string; comment: string; at: string; synced: boolean };
+export type Rec = { id: string; uri: string; word: string; dialect: string; speaker: string; at: string; serverId?: number };
+type State = { theme: 'light' | 'dark' | 'system'; dialect: string; apiUrl: string; scale: number; answered: number; correct: number; best: number; queue: Contribution[]; token: string; email: string; role: string; reviews: ReviewRec[]; recordings: Rec[]; lessonDone: Record<string, number> };
+const DEFAULT: State = { theme: 'system', dialect: 'Karatte', apiUrl: '', scale: 1, answered: 0, correct: 0, best: 0, queue: [], token: '', email: '', role: '', reviews: [], recordings: [], lessonDone: {} };
 const KEY = 'konso-gpt/state/v1';
 type Ctx = { s: State; set: (p: Partial<State>) => void; t: Theme; reset: () => void; ready: boolean };
 const C = createContext<Ctx>(null as unknown as Ctx);

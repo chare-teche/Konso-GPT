@@ -10,4 +10,11 @@ Interactive docs at `/docs` when the server runs.
 | POST | /contributions | public submission, validated, status PENDING |
 | GET | /contributions | admin, header `X-Admin-Token` (env `ADMIN_TOKEN`) |
 | PATCH | /contributions/{id}?decision=APPROVED/REJECTED | admin |
-Not yet built: user login (JWT), roles beyond the admin token, rate limiting.
+| POST | /auth/register, /auth/login | email + password (8+); rate limited; `ADMIN_EMAIL` registers as admin |
+| GET / DELETE | /auth/me | profile / delete account, recordings and reviews |
+| POST | /reviews | login required; staff list with GET and decide with PATCH |
+| POST | /audio | login required, multipart, **refused unless consent=true**; staff GET /audio, GET /audio/{id}/file, PATCH decision; owner or admin DELETE |
+| GET | /admin/users, /admin/audit, /admin/export | admin only; PATCH /admin/users/{id}/role |
+| GET | /admin | web dashboard |
+Staff = reviewer or admin. `/chat` adds an `explanation` field when `LLM_API_KEY` is set.
+Not yet built: email verification, password reset.

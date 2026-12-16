@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, View, Share } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Screen, Card, Chip, Field, Btn, s as st } from '../../src/ui';
 import { useApp } from '../../src/store';
 
@@ -25,6 +25,8 @@ export default function Community() {
   }
   return (
     <Screen title="Community" sub="Submissions are reviewed before anything is published">
+      <Card bg={t.tint.com[0]}><Text style={{ color: t.tint.com[1], fontWeight: '700' }}>Help check the dictionary</Text><Text style={{ color: t.tint.com[1], marginBottom: 8 }}>Compare flagged words with the book, or record how a word is said.</Text>
+        <View style={st.row}><Btn label="Review flagged words" onPress={() => router.push('/review' as never)} /><Btn ghost label="Record a word" onPress={() => router.push('/audio' as never)} /></View></Card>
       <View style={st.row}>{KINDS.map((k) => <Chip key={k} label={k.replace('_', ' ')} on={kind === k} onPress={() => setKind(k)} />)}</View>
       <View style={st.row}>{['Karatte', 'Faasha', 'Tuuro', 'Xolme'].map((d) => <Chip key={d} label={d} on={dialect === d} onPress={() => setDialect(d)} />)}</View>
       <Field label="English" value={en} onChangeText={setEn} />

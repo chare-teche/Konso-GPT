@@ -34,15 +34,42 @@ def test_answer_carries_source_and_flags_unreviewed():
     assert "okkatta" in r["answer"] and r["sources"][0]["page"] == 33 and r["needs_confirmation"]
 
 def test_api_endpoints(tmp_path, monkeypatch):
-    import pytest; pytest.importorskip("fastapi"); pytest.importorskip("httpx")
-    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/t.db"); monkeypatch.setenv("ADMIN_TOKEN", "t0k")
+    import pytest; pytest.importorskip("fastapi"); pytest.importorskip("httpx"); pytest.importorskip("multipart")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/t.db"); monkeypatch.setenv("AUDIO_DIR", str(tmp_path / "a"))
+    monkeypatch.setenv("ADMIN_EMAIL", "boss@example.org"); monkeypatch.setenv("SECRET_KEY", "k")
     from fastapi.testclient import TestClient
     from app.main import app
     c = TestClient(app)
     assert c.get("/health").json()["ok"]
     assert c.get("/dictionary/search", params={"q": "cow", "lang": "en"}).json()["results"][0]["afaa_xonso"] == "okkatta"
     assert c.post("/translate", json={"text": "zzzqqq", "source": "en"}).json()["found"] is False
-    cid = c.post("/contributions", json={"kind": "word", "english": "x", "afaa_xonso": "y"}).json()["id"]
-    assert c.get("/contributions").status_code == 403
-    assert c.get("/contributions", headers={"X-Admin-Token": "t0k"}).json()[0]["id"] == cid
-    assert c.patch(f"/contributions/{cid}", params={"decision": "APPROVED"}, headers={"X-Admin-Token": "t0k"}).json()["status"] == "APPROVED"
+    assert c.post("/chat", json={"message": "zzzqqq"}).json()["status"] == "NO_MATCH"
+    # accounts and roles
+    adm = c.post("/auth/register", json={"email": "boss@example.org", "password": "longpassword1"}).json()
+    usr = c.post("/auth/register", json={"email": "a@example.org", "password": "longpassword2"}).json()
+    assert adm["role"] == "admin" and usr["role"] == "user"
+    assert c.post("/auth/login", json={"email": "a@example.org", "password": "nope-nope"}).status_code == 401
+    H = lambda t: {"Authorization": "Bearer " + t["token"]}
+    cid = c.post("/contributions", json={"kind": "word", "english": "x", "afaa_xonso": "y"}, headers=H(usr)).json()["id"]
+    assert c.get("/contributions").status_code == 403 and c.get("/contributions", headers=H(usr)).status_code == 403
+    assert c.get("/contributions", headers=H(adm)).json()[0]["id"] == cid
+    assert c.patch(f"/contributions/{cid}", params={"decision": "APPROVED"}, headers=H(adm)).json()["status"] == "APPROVED"
+    # reviews need login
+    body = {"entry_id": "fwd-1", "decision": "CORRECTED", "afaa_xonso": "z"}
+    assert c.post("/reviews", json=body).status_code == 401
+    assert c.post("/reviews", json=body, headers=H(usr)).status_code == 201
+    # audio: consent is mandatory
+    f = {"file": ("w.m4a", b"abc", "audio/mp4")}
+    d = {"word": "cow", "consent_text": "I agree"}
+    assert c.post("/audio", files=f, data={**d, "consent": "false"}, headers=H(usr)).status_code == 400
+    aid = c.post("/audio", files=f, data={**d, "consent": "true"}, headers=H(usr)).json()["id"]
+    assert c.get("/audio", headers=H(usr)).status_code == 403
+    assert c.get(f"/audio/{aid}/file", headers=H(adm)).content == b"abc"
+    # admin area and audit log
+    assert c.get("/admin/users", headers=H(usr)).status_code == 403
+    assert len(c.get("/admin/users", headers=H(adm)).json()) == 2
+    assert any(r["action"] == "contribution_approved" for r in c.get("/admin/audit", headers=H(adm)).json())
+    assert c.get("/admin").status_code == 200
+    # account deletion removes recordings
+    assert c.delete("/auth/me", headers=H(usr)).json()["deleted"]
+    assert c.get(f"/audio/{aid}/file", headers=H(adm)).status_code == 404

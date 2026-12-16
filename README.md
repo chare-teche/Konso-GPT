@@ -10,10 +10,10 @@ Its source is the *English – Afaa Xonso – Amharic School Dictionary* (2022, 
 | Area | Status |
 |---|---|
 | Dictionary extraction (PDF to JSON/CSV, 2 sections) | Working, run on the full PDF. See `data/extraction_report.json` |
-| Android app: Home, Chat, Translate, Dictionary, Learn quiz, Community queue, Settings | Written. Builds in GitHub Actions. Not yet run on a device |
-| Backend API (FastAPI): search, translate, chat guard, contributions, admin review | Written. Core logic tested, API tests run in CI |
+| Android app: animated Home, Chat, Translate, Dictionary, 7 draft lessons with flashcards and quizzes, review of 169 flagged words, consented audio recording, accounts, Community, Settings | Written. v0.1 APK builds in GitHub Actions; v0.2 screens not yet run on a device |
+| Backend API (FastAPI): accounts and roles, reviews, consented audio upload, admin dashboard at /admin, audit log, optional AI explanation | Written. Auth logic and search tested locally; API tests run in CI |
 | Dialects Faasha, Tuuro, Xolme | Kept as separate categories, **no data yet** |
-| Audio, speech, LLM provider, user accounts, admin dashboard, Alembic migrations | **Not built yet.** See PROJECT_PLAN.md |
+| Speech recognition and speech synthesis, Alembic migrations, PostgreSQL deployment | **Not built yet.** Native-speaker recordings must be collected and evaluated first |
 
 ## Folders
 `mobile/` Expo app · `backend/` FastAPI · `tools/` extractor · `data/` review datasets · `docs/` documentation
@@ -29,3 +29,7 @@ Its source is the *English – Afaa Xonso – Amharic School Dictionary* (2022, 
 
 ## Build the APK on GitHub
 See docs/DEPLOYMENT.md. Push to `main`; the APK appears under Releases (tag `latest`) and in the Actions run artifacts.
+
+## Server settings (environment variables, never in GitHub)
+`SECRET_KEY` (token signing), `ADMIN_EMAIL` (this email becomes admin when it registers), `ADMIN_TOKEN` (optional bootstrap), `DATABASE_URL`, `AUDIO_DIR`,
+`LLM_API_KEY` and `LLM_MODEL` (optional AI explanations; the key stays on the server). Open `/admin` on the server for the review dashboard.

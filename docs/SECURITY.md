@@ -1,4 +1,6 @@
 # Security
-Implemented: input validation (Pydantic limits), admin token for review endpoints, no secrets in the repo (use environment variables), local-only app data.
-Not yet implemented: user authentication, roles, rate limiting, upload scanning, audit logs, consent records for audio.
-Report problems by opening a private security advisory on GitHub.
+Implemented: PBKDF2 password hashing, signed expiring tokens, roles (user, reviewer, admin), login and register rate limit, Pydantic input limits,
+audio type and 10 MB limit, consent required before any recording is stored, account deletion that removes recordings, audit log of staff actions,
+secrets only in environment variables, optional AI key kept on the server.
+Not yet implemented: email verification, password reset, per-endpoint rate limits beyond login, malware scanning of uploads, HTTPS (put the server behind a TLS proxy).
+Set `SECRET_KEY` in production; without it tokens reset on every restart. Report problems through a private GitHub security advisory.
