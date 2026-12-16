@@ -1,4 +1,10 @@
 # Changelog
+## 0.3.0
+- Design system: dark theme by default with warm orange accents (light theme kept), shared tokens in `mobile/src/theme.ts`.
+- One button component with primary, secondary, outline, selected, disabled and loading states, plus icon button, chips, choice (quiz) buttons, sheet, picker, search field, empty state, copy button, word-detail sheet.
+- Redesigned Home, AI Chat (bubbles, input, send, copy, share, AI states), Translate (language pickers, swap, input and output panels), Dictionary (filters, result cards, detail sheet), Learn and lessons (cards, progress, quiz feedback), bottom navigation.
+- Fixes: tab and screen backgrounds set to avoid transition overlap, bottom bar respects Android gesture insets, keyboard resize mode, scrolling and clipping.
+- Saved settings, queue, reviews, recordings and progress are kept. Existing installs switch to the dark theme once.
 ## 0.2.0
 - App: animated splash and screens, colour-coded sections, press and flip animations, "Designed by Chare" credit.
 - App: 7 draft lessons (numbers, family, greetings, body, animals, colours, food) generated from dictionary entries; flashcards and quizzes.

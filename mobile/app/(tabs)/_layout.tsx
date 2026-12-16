@@ -1,18 +1,26 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../src/store';
 
-const icon = (n: keyof typeof Ionicons.glyphMap) => ({ color, size }: { color: string; size: number }) => <Ionicons name={n} color={color} size={size} />;
+type N = keyof typeof Ionicons.glyphMap;
+const icon = (on: N, off: N) => ({ color, size, focused }: { color: string; size: number; focused: boolean }) => <Ionicons name={focused ? on : off} color={color} size={size} />;
 export default function TabsLayout() {
   const { t } = useApp();
-  const o = (title: string, ic: keyof typeof Ionicons.glyphMap, k?: string) => ({ title, tabBarIcon: icon(ic), tabBarActiveTintColor: k ? t.tint[k][1] : t.accent });
+  const ins = useSafeAreaInsets();
+  const bottom = Math.max(ins.bottom, 8);
   return (
-    <Tabs screenOptions={{ headerShown: false, animation: 'shift', tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.mute, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 62, paddingBottom: 8, paddingTop: 6 } }}>
-      <Tabs.Screen name="index" options={o('Home', 'home-outline')} />
-      <Tabs.Screen name="chat" options={o('Chat', 'chatbubbles-outline', 'chat')} />
-      <Tabs.Screen name="translate" options={o('Translate', 'language-outline', 'tr')} />
-      <Tabs.Screen name="dictionary" options={o('Dictionary', 'book-outline', 'dict')} />
-      <Tabs.Screen name="learn" options={o('Learn', 'school-outline', 'learn')} />
+    <Tabs screenOptions={{
+      headerShown: false, animation: 'fade', lazy: true, sceneStyle: { backgroundColor: t.bg },
+      tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.mute,
+      tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+      tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, borderTopWidth: 1, height: 56 + bottom, paddingBottom: bottom, paddingTop: 6 },
+    }}>
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home', 'home-outline') }} />
+      <Tabs.Screen name="chat" options={{ title: 'Chat', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
+      <Tabs.Screen name="translate" options={{ title: 'Translate', tabBarIcon: icon('language', 'language-outline') }} />
+      <Tabs.Screen name="dictionary" options={{ title: 'Dictionary', tabBarIcon: icon('book', 'book-outline') }} />
+      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: icon('school', 'school-outline') }} />
       {['community', 'settings', 'review', 'audio', 'lesson'].map((n) => <Tabs.Screen key={n} name={n} options={{ href: null }} />)}
     </Tabs>
   );

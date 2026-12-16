@@ -14,12 +14,12 @@ function Splash({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(id);
   }, []);
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: '#B4491F', alignItems: 'center', justifyContent: 'center', opacity: o }]}>
-      <Logo size={104} light />
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: '#14110E', alignItems: 'center', justifyContent: 'center', opacity: o }]}>
+      <Logo size={104} />
       <Animated.View style={{ opacity: up, alignItems: 'center', marginTop: 20, transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
-        <Text style={{ color: '#fff', fontSize: 32, fontWeight: '700' }}>Konso-GPT</Text>
-        <Text style={{ color: '#fff', marginTop: 4 }}>Afaa Xonso · አማርኛ · English</Text>
-        <Text style={{ color: '#fff', marginTop: 18, fontSize: 13 }}>Designed by Chare</Text>
+        <Text style={{ color: '#F6EFE6', fontSize: 32, fontWeight: '700' }}>Konso-GPT</Text>
+        <Text style={{ color: '#B9AC9A', marginTop: 4 }}>Afaa Xonso · አማርኛ · English</Text>
+        <Text style={{ color: '#F28A3C', marginTop: 18, fontSize: 13 }}>Designed by Chare</Text>
       </Animated.View>
     </Animated.View>
   );
@@ -27,6 +27,6 @@ function Splash({ onDone }: { onDone: () => void }) {
 function Inner() {
   const { t } = useApp();
   const [splash, setSplash] = useState(true);
-  return (<><StatusBar style={t.bg === '#16130F' ? 'light' : 'dark'} /><Stack screenOptions={{ headerShown: false, animation: 'fade_from_bottom' }} />{splash ? <Splash onDone={() => setSplash(false)} /> : null}</>);
+  return (<><StatusBar style={t.isDark ? 'light' : 'dark'} /><Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.bg } }} />{splash ? <Splash onDone={() => setSplash(false)} /> : null}</>);
 }
 export default function Root() { return (<Provider><Inner /></Provider>); }

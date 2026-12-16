@@ -1,71 +1,208 @@
-import React from 'react';
-import { View, Text, TextInput, ScrollView, TextInputProps } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { View, Text, TextInput, ScrollView, TextInputProps, Modal, Pressable, ActivityIndicator } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { useApp } from './store';
 import { Entry, SOURCE, STATUS_LABEL } from './dictionary';
 import { FadeIn, Press } from './anim';
 
-export function Screen({ title, sub, children, scroll = true, color }: { title: string; sub?: string; children: React.ReactNode; scroll?: boolean; color?: string }) {
+export type IconName = keyof typeof Ionicons.glyphMap;
+
+/* ---------- layout ---------- */
+export function Screen({ title, sub, children, scroll = true, right }: { title: string; sub?: string; children: React.ReactNode; scroll?: boolean; color?: string; right?: React.ReactNode }) {
   const { t } = useApp();
-  const body = <View style={{ padding: 20, paddingTop: 10, gap: 12, flex: scroll ? undefined : 1 }}>{children}</View>;
+  const body = <View style={{ padding: 20, paddingTop: 12, paddingBottom: 28, gap: 12, flex: scroll ? undefined : 1 }}>{children}</View>;
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
-      <FadeIn y={-8} style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ width: 6, height: 28, borderRadius: 3, backgroundColor: color || t.accent }} />
-          <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: '700', color: t.ink }}>{title}</Text>
+      <FadeIn y={-6} style={{ paddingHorizontal: 20, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: '700', color: t.ink }}>{title}</Text>
+          {sub ? <Text style={{ color: t.mute, marginTop: 2, fontSize: 14 }}>{sub}</Text> : null}
         </View>
-        {sub ? <Text style={{ color: t.mute, marginTop: 2, marginLeft: 16 }}>{sub}</Text> : null}
+        {right}
       </FadeIn>
-      {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{body}</ScrollView> : <View style={{ flex: 1 }}>{body}</View>}
+      {scroll ? <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ flexGrow: 1 }}>{body}</ScrollView> : <View style={{ flex: 1 }}>{body}</View>}
     </SafeAreaView>
   );
 }
 export function Card({ children, style, delay = 0, bg }: { children: React.ReactNode; style?: object; delay?: number; bg?: string }) {
   const { t } = useApp();
-  return <FadeIn delay={delay}><View style={[{ backgroundColor: bg || t.card, borderColor: t.line, borderWidth: bg ? 0 : 1, borderRadius: 18, padding: 14 }, style]}>{children}</View></FadeIn>;
+  return <FadeIn delay={delay}><View style={[{ backgroundColor: bg || t.card, borderColor: t.line, borderWidth: 1, borderRadius: 18, padding: 16 }, style]}>{children}</View></FadeIn>;
 }
-export function Chip({ label, kind = 'plain', onPress, on }: { label: string; kind?: 'ok' | 'wa' | 'ai' | 'plain'; onPress?: () => void; on?: boolean }) {
+export function SectionLabel({ c }: { c: string }) {
   const { t } = useApp();
-  const m = { ok: [t.okBg, t.ok], wa: [t.waBg, t.wa], ai: [t.aiBg, t.ai], plain: [on ? t.accent : t.card, on ? t.onAccent : t.ink] }[kind];
-  const inner = (
-    <View style={{ backgroundColor: m[0], borderRadius: 999, paddingHorizontal: 12, paddingVertical: onPress ? 9 : 4, borderWidth: kind === 'plain' ? 1 : 0, borderColor: on ? t.accent : t.line }}>
-      <Text style={{ color: m[1], fontSize: 12, fontWeight: '600' }}>{label}</Text>
-    </View>
-  );
-  return onPress ? <Press onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}>{inner}</Press> : inner;
+  return <Text accessibilityRole="header" style={{ color: t.mute, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, marginTop: 4 }}>{c.toUpperCase()}</Text>;
 }
-export function Btn({ label, onPress, ghost, disabled, color }: { label: string; onPress: () => void; ghost?: boolean; disabled?: boolean; color?: string }) {
+export function EmptyState({ icon, title, text }: { icon: IconName; title: string; text: string }) {
   const { t } = useApp();
   return (
-    <Press onPress={onPress} disabled={disabled} accessibilityRole="button"
-      style={{ minHeight: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, opacity: disabled ? 0.5 : 1,
-        backgroundColor: ghost ? t.card : color || t.accent, borderWidth: ghost ? 1 : 0, borderColor: t.line }}>
-      <Text style={{ fontWeight: '600', color: ghost ? t.ink : t.onAccent }}>{label}</Text>
+    <FadeIn style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 24, gap: 8 }}>
+      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={30} color={t.accent} /></View>
+      <Text style={{ color: t.ink, fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{title}</Text>
+      <Text style={{ color: t.mute, textAlign: 'center' }}>{text}</Text>
+    </FadeIn>
+  );
+}
+
+/* ---------- buttons: one component, six states ---------- */
+type Variant = 'primary' | 'secondary' | 'outline' | 'selected';
+export function Btn({ label, onPress, ghost, variant, size = 'md', icon, loading, disabled, selected }: { label: string; onPress: () => void; ghost?: boolean; variant?: Variant; size?: 'md' | 'sm'; icon?: IconName; loading?: boolean; disabled?: boolean; selected?: boolean; color?: string }) {
+  const { t } = useApp();
+  const v: Variant = selected ? 'selected' : variant || (ghost ? 'outline' : 'primary');
+  const off = !!disabled || !!loading; const sm = size === 'sm';
+  const pal = { primary: [t.accent, t.onAccent, t.accent], secondary: [t.accentSoft, t.accent, t.accentSoft], outline: ['transparent', t.ink, t.line], selected: [t.accentSoft, t.accent, t.accent] }[v];
+  const bg = disabled ? t.card2 : pal[0]; const fg = disabled ? t.mute : pal[1]; const bd = disabled ? t.line : pal[2];
+  return (
+    <Press onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy: !!loading, selected: !!selected }}
+      android_ripple={{ color: t.accentSoft }}
+      style={{ minHeight: sm ? 40 : 48, borderRadius: sm ? 12 : 14, paddingHorizontal: sm ? 14 : 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: bg, borderWidth: 1, borderColor: bd, opacity: loading ? 0.85 : 1 }}>
+      {loading ? <ActivityIndicator size="small" color={fg} /> : icon ? <Ionicons name={icon} size={18} color={fg} /> : selected ? <Ionicons name="checkmark" size={18} color={fg} /> : null}
+      <Text style={{ color: fg, fontWeight: '600', fontSize: sm ? 14 : 15 }}>{label}</Text>
     </Press>
   );
 }
+export function IconBtn({ icon, label, onPress, variant = 'tonal', disabled, loading }: { icon: IconName; label: string; onPress: () => void; variant?: 'filled' | 'tonal' | 'plain'; disabled?: boolean; loading?: boolean }) {
+  const { t } = useApp();
+  const off = !!disabled || !!loading;
+  const bg = off ? t.card2 : variant === 'filled' ? t.accent : variant === 'tonal' ? t.accentSoft : 'transparent';
+  const fg = off ? t.mute : variant === 'filled' ? t.onAccent : t.accent;
+  return (
+    <Press onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy: !!loading }}
+      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      {loading ? <ActivityIndicator size="small" color={fg} /> : <Ionicons name={icon} size={22} color={fg} />}
+    </Press>
+  );
+}
+export function CopyBtn({ text, label = 'Copy', size = 'sm' }: { text: string; label?: string; size?: 'md' | 'sm' }) {
+  const [ok, setOk] = useState(false);
+  return <Btn size={size} variant="outline" icon={ok ? 'checkmark' : 'copy-outline'} label={ok ? 'Copied' : label}
+    onPress={async () => { try { await Clipboard.setStringAsync(text); setOk(true); setTimeout(() => setOk(false), 1500); } catch { /* clipboard unavailable */ } }} />;
+}
+
+/* ---------- chips and selection ---------- */
+export function Chip({ label, kind = 'plain', onPress, on, disabled, icon }: { label: string; kind?: 'ok' | 'wa' | 'ai' | 'plain'; onPress?: () => void; on?: boolean; disabled?: boolean; icon?: IconName }) {
+  const { t } = useApp();
+  if (kind !== 'plain' || !onPress) {
+    const m = { ok: [t.okBg, t.ok], wa: [t.waBg, t.wa], ai: [t.aiBg, t.ai], plain: [t.card2, t.mute] }[kind];
+    return <View style={{ backgroundColor: m[0], borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: kind === 'plain' ? 1 : 0, borderColor: t.line }}><Text style={{ color: m[1], fontSize: 12, fontWeight: '600' }}>{label}</Text></View>;
+  }
+  const bg = disabled ? t.card : on ? t.accent : t.card2; const fg = disabled ? t.mute : on ? t.onAccent : t.ink;
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled: !!disabled }}
+      style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: bg, borderWidth: 1, borderColor: on ? t.accent : t.line, opacity: disabled ? 0.55 : 1 }}>
+      {on ? <Ionicons name="checkmark" size={16} color={fg} /> : icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
+      <Text style={{ color: fg, fontWeight: '600', fontSize: 14 }}>{label}</Text>
+    </Press>
+  );
+}
+export function ChipRow({ children }: { children: React.ReactNode }) {
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8, alignItems: 'center' }}>{children}</ScrollView>;
+}
+/** Answer option with idle / correct / wrong / dimmed states. */
+export function Choice({ label, state = 'idle', onPress }: { label: string; state?: 'idle' | 'correct' | 'wrong' | 'dim'; onPress: () => void }) {
+  const { t } = useApp();
+  const m = { idle: [t.card, t.line, t.ink], correct: [t.okBg, t.ok, t.ok], wrong: [t.aiBg, t.ai, t.ai], dim: [t.card, t.line, t.mute] }[state];
+  return (
+    <Press onPress={onPress} disabled={state !== 'idle'} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: state === 'correct' || state === 'wrong', disabled: state === 'dim' }}
+      style={{ minHeight: 54, borderRadius: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: m[0], borderWidth: 1.5, borderColor: m[1], opacity: state === 'dim' ? 0.6 : 1 }}>
+      <Text style={{ color: m[2], fontSize: 17, fontWeight: '600', flexShrink: 1 }}>{label}</Text>
+      {state === 'correct' ? <Ionicons name="checkmark-circle" size={22} color={m[2]} /> : state === 'wrong' ? <Ionicons name="close-circle" size={22} color={m[2]} /> : null}
+    </Press>
+  );
+}
+
+/* ---------- inputs ---------- */
 export function Field(p: TextInputProps & { label?: string }) {
   const { t } = useApp();
   return (
     <View>
-      {p.label ? <Text style={{ color: t.mute, fontSize: 13, marginBottom: 4 }}>{p.label}</Text> : null}
-      <TextInput placeholderTextColor={t.mute} accessibilityLabel={p.label || p.placeholder} {...p}
-        style={[{ minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, color: t.ink, paddingHorizontal: 14, fontSize: 16 }, p.style]} />
+      {p.label ? <Text style={{ color: t.mute, fontSize: 13, marginBottom: 6 }}>{p.label}</Text> : null}
+      <TextInput placeholderTextColor={t.mute} accessibilityLabel={p.label || p.placeholder} selectionColor={t.accent} {...p}
+        style={[{ minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card2, color: t.ink, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 }, p.style]} />
     </View>
   );
 }
-export function EntryCard({ e, onCorrect, delay = 0 }: { e: Entry; onCorrect?: () => void; delay?: number }) {
-  const { t, s } = useApp();
+export function SearchField({ value, onChangeText, placeholder, onSubmit }: { value: string; onChangeText: (s: string) => void; placeholder: string; onSubmit?: () => void }) {
+  const { t } = useApp();
   return (
-    <Card delay={delay}>
-      <Text style={{ color: t.mute, fontSize: 13 }}>{e.e}{e.p ? `  ·  ${e.p}` : ''}</Text>
-      <Text style={{ color: t.accent, fontSize: 24 * s.scale, fontWeight: '700', marginTop: 2 }}>{e.x}</Text>
+    <View style={{ minHeight: 52, borderRadius: 26, borderWidth: 1, borderColor: t.line, backgroundColor: t.card2, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 4, gap: 8 }}>
+      <Ionicons name="search" size={20} color={t.mute} />
+      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={t.mute} accessibilityLabel={placeholder} selectionColor={t.accent}
+        autoCapitalize="none" returnKeyType="search" onSubmitEditing={onSubmit} style={{ flex: 1, color: t.ink, fontSize: 16, paddingVertical: 12 }} />
+      {value ? <IconBtn icon="close-circle" label="Clear search" variant="plain" onPress={() => onChangeText('')} /> : null}
+    </View>
+  );
+}
+
+/* ---------- sheet, picker, word detail ---------- */
+export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const { t } = useApp(); const ins = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+      <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
+        <Pressable onPress={() => {}} style={{ backgroundColor: t.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingBottom: ins.bottom + 16 }}>
+          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: t.line, marginTop: 10 }} />
+          <Text accessibilityRole="header" style={{ color: t.ink, fontSize: 18, fontWeight: '700', padding: 20, paddingBottom: 8 }}>{title}</Text>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 12 }}>{children}</ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+export function Picker<K extends string>({ label, value, options, onChange }: { label: string; value: K; options: { k: K; label: string }[]; onChange: (k: K) => void }) {
+  const { t } = useApp(); const [open, setOpen] = useState(false);
+  const cur = options.find((o) => o.k === value);
+  return (
+    <>
+      <Press outer={{ flex: 1 }} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`${label}: ${cur?.label}. Change`}
+        style={{ minHeight: 56, borderRadius: 14, backgroundColor: t.card2, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 }}>
+        <View><Text style={{ color: t.mute, fontSize: 11 }}>{label}</Text><Text style={{ color: t.ink, fontWeight: '700', fontSize: 16 }}>{cur?.label}</Text></View>
+        <Ionicons name="chevron-down" size={18} color={t.mute} />
+      </Press>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
+        {options.map((o) => <Choice key={o.k} label={o.label} state={o.k === value ? 'correct' : 'idle'} onPress={() => { onChange(o.k); setOpen(false); }} />)}
+      </Sheet>
+    </>
+  );
+}
+export function WordDetail({ e, onClose, onCorrect }: { e: Entry | null; onClose: () => void; onCorrect?: (e: Entry) => void }) {
+  const { t, s } = useApp();
+  const row = (k: string, v: string) => <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}><Text style={{ color: t.mute }}>{k}</Text><Text style={{ color: t.ink, flexShrink: 1, textAlign: 'right' }}>{v}</Text></View>;
+  return (
+    <Sheet visible={!!e} onClose={onClose} title="Word details">
+      {e ? (<>
+        <View style={{ gap: 2 }}>
+          <Text selectable style={{ color: t.accent, fontSize: 34 * s.scale, fontWeight: '700' }}>{e.x}</Text>
+          <Text selectable style={{ color: t.ink, fontSize: 20 * s.scale }}>{e.a}</Text>
+          <Text style={{ color: t.mute, fontSize: 15 }}>{e.e}{e.p ? `  ·  ${e.p}` : ''}</Text>
+        </View>
+        <Chip kind="wa" label={STATUS_LABEL} />
+        <View style={{ backgroundColor: t.card2, borderRadius: 14, padding: 14, gap: 8 }}>
+          {row('Dialect', 'Karatte')}{row('Source', SOURCE)}{row('Printed page', String(e.g))}{e.t ? row('Source tag', e.t) : null}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          <CopyBtn size="md" label="Copy entry" text={`${e.x} — ${e.e}${e.p ? ` (${e.p})` : ''} — ${e.a}\n${SOURCE}, p. ${e.g}`} />
+          {onCorrect ? <Btn variant="secondary" icon="create-outline" label="Suggest correction" onPress={() => { onClose(); onCorrect(e); }} /> : null}
+        </View>
+      </>) : null}
+    </Sheet>
+  );
+}
+export function EntryCard({ e, onCorrect, onOpen, delay = 0 }: { e: Entry; onCorrect?: () => void; onOpen?: () => void; delay?: number }) {
+  const { t, s } = useApp();
+  const inner = (
+    <Card delay={delay} style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Text style={{ color: t.accent, fontSize: 22 * s.scale, fontWeight: '700', flexShrink: 1 }}>{e.x}</Text>
+        {onOpen ? <Ionicons name="chevron-forward" size={18} color={t.mute} /> : null}
+      </View>
       <Text style={{ color: t.ink, fontSize: 17 * s.scale }}>{e.a}</Text>
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}><Chip kind="wa" label={STATUS_LABEL} /><Chip label="Karatte" /></View>
-      <Text style={{ color: t.mute, fontSize: 12, marginTop: 6 }}>{SOURCE}, p. {e.g}</Text>
-      {onCorrect ? <View style={{ marginTop: 8 }}><Btn ghost label="Suggest a correction" onPress={onCorrect} /></View> : null}
+      <Text style={{ color: t.mute, fontSize: 14 }}>{e.e}{e.p ? `  ·  ${e.p}` : ''}  ·  p. {e.g}</Text>
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' }}><Chip kind="wa" label="Not yet reviewed" /><Chip label="Karatte" /></View>
+      {onCorrect && !onOpen ? <View style={{ marginTop: 8 }}><Btn variant="secondary" size="sm" icon="create-outline" label="Suggest a correction" onPress={onCorrect} /></View> : null}
     </Card>
   );
+  return onOpen ? <Press onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${e.x}, ${e.e}. Open details`}>{inner}</Press> : inner;
 }
 export const s = { row: { flexDirection: 'row' as const, gap: 8, flexWrap: 'wrap' as const } };

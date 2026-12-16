@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Text, View, Animated } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Screen, Card, Chip, Btn, s as st } from '../../src/ui';
+import { Screen, Card, Chip, ChipRow, Btn, Choice, s as st } from '../../src/ui';
 import { Flip, Press, Bar, useShake, usePop } from '../../src/anim';
 import { useApp } from '../../src/store';
 import { LESSONS, lessonEntries } from '../../src/lessons';
@@ -40,8 +40,8 @@ export default function Lesson() {
   const face = (bg: string) => ({ flex: 1, backgroundColor: bg, borderRadius: 20, alignItems: 'center' as const, justifyContent: 'center' as const, padding: 16, gap: 6 });
   return (
     <Screen title={lesson.title} sub={`${items.length} words · draft, not reviewed by native speakers`} color={t.tint.learn[1]}>
-      <Btn ghost label="‹ Back to Learn" onPress={() => router.back()} />
-      <View style={st.row}><Chip label="Flashcards" on={mode === 'cards'} onPress={() => setMode('cards')} /><Chip label="Quiz" on={mode === 'quiz'} onPress={() => { setMode('quiz'); setOrder(shuffle(items)); setQi(0); setScore(0); setPicked(null); }} /></View>
+      <Btn variant="outline" size="sm" icon="chevron-back" label="Back to Learn" onPress={() => router.back()} />
+      <ChipRow><Chip icon="albums-outline" label="Flashcards" on={mode === 'cards'} onPress={() => setMode('cards')} /><Chip icon="help-circle-outline" label="Quiz" on={mode === 'quiz'} onPress={() => { setMode('quiz'); setOrder(shuffle(items)); setQi(0); setScore(0); setPicked(null); }} /></ChipRow>
       {mode === 'cards' && c ? (<>
         <Bar value={(i + 1) / items.length} color={t.tint.learn[1]} track={t.line} />
         <Press onPress={() => setFlipped(!flipped)} accessibilityRole="button" accessibilityLabel="Flip card">
@@ -58,11 +58,12 @@ export default function Lesson() {
       {mode === 'quiz' && q && !finished ? (<>
         <Bar value={qi / order.length} color={t.tint.learn[1]} track={t.line} />
         <Card bg={t.tint.learn[0]}><Text style={{ color: t.tint.learn[1] }}>Afaa Xonso for</Text><Text style={{ color: t.tint.learn[1], fontSize: 30, fontWeight: '700' }}>{q.e}</Text></Card>
-        <Animated.View style={{ gap: 10 }}>
+        <View style={{ gap: 10 }}>
           {opts.map((o) => { const done = !!picked, right = o.x === q.x, mine = picked === o.x;
-            return <Animated.View key={o.i} style={done && mine ? (right ? pop.style : shake.style) : undefined}><Btn ghost={!(done && right)} color={t.tint.learn[1]} label={`${o.x}${done && right ? '  ✓' : done && mine ? '  ✗' : ''}`} onPress={() => choose(o)} /></Animated.View>; })}
-        </Animated.View>
-        {picked ? <Btn label={qi + 1 >= order.length ? 'See result' : 'Next'} onPress={next} /> : null}
+            return <Animated.View key={o.i} style={done && mine ? (right ? pop.style : shake.style) : undefined}><Choice label={o.x} state={!done ? 'idle' : right ? 'correct' : mine ? 'wrong' : 'dim'} onPress={() => choose(o)} /></Animated.View>; })}
+        </View>
+        {picked ? <Text accessibilityLiveRegion="polite" style={{ color: picked === q.x ? t.ok : t.ai, fontWeight: '700' }}>{picked === q.x ? 'Correct!' : `Not quite. The answer is ${q.x}.`}</Text> : null}
+        {picked ? <Btn icon="arrow-forward" label={qi + 1 >= order.length ? 'See result' : 'Next'} onPress={next} /> : null}
       </>) : null}
       {mode === 'quiz' && finished ? (
         <Card bg={t.tint.learn[0]}><Text style={{ color: t.tint.learn[1], fontSize: 26, fontWeight: '700' }}>{score} of {order.length}</Text>

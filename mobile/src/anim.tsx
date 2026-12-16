@@ -52,8 +52,8 @@ export function Logo({ size = 56, light = false }: { size?: number; light?: bool
   useEffect(() => { Animated.stagger(130, [...vs].reverse().map((v) => Animated.spring(v, { toValue: 1, useNativeDriver: true, bounciness: 10 }))).start(); }, []);
   const w = [0.24, 0.4, 0.56, 0.72];
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.26, backgroundColor: light ? '#FBF7F0' : '#B4491F', alignItems: 'center', justifyContent: 'center', gap: size * 0.07 }}>
-      {w.map((f, i) => <Animated.View key={i} style={{ width: size * f, height: size * 0.09, borderRadius: size * 0.05, backgroundColor: light ? '#B4491F' : '#FBF7F0', transform: [{ scaleX: vs[i] }] }} />)}
+    <View style={{ width: size, height: size, borderRadius: size * 0.26, backgroundColor: light ? '#FBF7F0' : '#F28A3C', alignItems: 'center', justifyContent: 'center', gap: size * 0.07 }}>
+      {w.map((f, i) => <Animated.View key={i} style={{ width: size * f, height: size * 0.09, borderRadius: size * 0.05, backgroundColor: light ? '#B4491F' : '#1A1208', transform: [{ scaleX: vs[i] }] }} />)}
     </View>
   );
 }
