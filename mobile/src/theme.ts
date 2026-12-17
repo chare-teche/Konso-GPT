@@ -1,11 +1,11 @@
 // Konso-GPT design tokens: premium navy, warm orange and gold. Dark is the default.
 export const dark = {
   isDark: true as boolean,
-  bg: '#0A1020', card: '#111B33', card2: '#17233F', line: '#27375C', ink: '#F5F1E8', mute: '#A8B3CC',
+  bg: '#070D1F', card: '#0F1A33', card2: '#16233F', line: '#22335A', ink: '#F5F1E8', mute: '#A8B3CC',
   accent: '#FF8A1F', onAccent: '#1A0F00', accentSoft: '#3A2410',
   gold: '#F6C453', blue: '#4C8DFF', blueSoft: '#13264F',
   okBg: '#12342B', ok: '#7FE0B0', waBg: '#3A3012', wa: '#F6D37A', aiBg: '#3B1F25', ai: '#F6AFA0',
-  hero: '#0F1A38',
+  hero: '#0B1530',
   feature: { dict: ['#E8700A', '#1A0F00'], learn: ['#1D4ED8', '#FFFFFF'], chat: ['#6D28D9', '#FFFFFF'], tr: ['#047857', '#FFFFFF'] } as Record<string, string[]>,
   tint: { chat: ['#17233F', '#FF8A1F'], tr: ['#17233F', '#FF8A1F'], dict: ['#17233F', '#FF8A1F'], learn: ['#17233F', '#FF8A1F'], com: ['#17233F', '#FF8A1F'] } as Record<string, string[]>,
 };

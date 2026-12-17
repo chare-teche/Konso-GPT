@@ -325,7 +325,12 @@ def stats(_=Depends(admin), s: Session = Depends(db)):
     day = lambda n: now() - dt.timedelta(days=n)
     usage = lambda kind, n=None: s.query(func.count(UsageLog.id)).filter(UsageLog.kind == kind, *( [UsageLog.at >= day(n)] if n else [])).scalar()
     pending = lambda M: s.query(func.count(M.id)).filter(M.status == "PENDING").scalar()
+    start = (now() - dt.timedelta(days=13)).replace(hour=0, minute=0, second=0, microsecond=0)
+    counts: dict = {}
+    for (c,) in s.query(User.created_at).filter(User.created_at >= start).all(): counts[c.date().isoformat()] = counts.get(c.date().isoformat(), 0) + 1
+    series = [{"date": (start.date() + dt.timedelta(days=i)).isoformat(), "count": counts.get((start.date() + dt.timedelta(days=i)).isoformat(), 0)} for i in range(14)]
     return {
+        "signups_14d": series,
         "users_total": s.query(func.count(User.id)).scalar(),
         "users_active_7d": s.query(func.count(User.id)).filter(User.last_login >= day(7)).scalar(),
         "users_new_7d": s.query(func.count(User.id)).filter(User.created_at >= day(7)).scalar(),

@@ -1,27 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Provider, useApp } from '../src/store';
-import { Logo } from '../src/anim';
+import { Logo, go } from '../src/anim';
 import { Onboarding } from '../src/Onboarding';
 
 function Splash({ onDone }: { onDone: () => void }) {
   const o = useRef(new Animated.Value(1)).current;
   const up = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(up, { toValue: 1, duration: 700, delay: 500, useNativeDriver: true }).start();
-    const id = setTimeout(() => Animated.timing(o, { toValue: 0, duration: 500, useNativeDriver: true }).start(onDone), 1800);
+    go(up, 1, { ms: 700, delay: 450 });
+    const id = setTimeout(() => go(o, 0, { ms: 500 }, onDone), 2300);
     return () => clearTimeout(id);
   }, []);
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: '#0A1020', alignItems: 'center', justifyContent: 'center', opacity: o }]}>
-      <Logo size={132} />
-      <Animated.View style={{ opacity: up, alignItems: 'center', marginTop: 20, transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
-        <Text style={{ color: '#F6EFE6', fontSize: 32, fontWeight: '700' }}>Konso-GPT</Text>
-        <Text style={{ color: '#F6C453', marginTop: 4 }}>Learn • Speak • Preserve</Text>
-        <Text style={{ color: '#F6C453', marginTop: 18, fontSize: 13 }}>by Chare Tech</Text>
-      </Animated.View>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: '#070D1F', opacity: o }]}>
+      <View style={{ flex: 1, alignItems: 'center', paddingTop: 70 }}>
+        <Logo size={150} />
+        <Animated.View style={{ opacity: up, alignItems: 'center', marginTop: 12, transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+          <Text style={{ color: '#F6C453', fontSize: 38, fontWeight: '700' }}>Konso-GPT</Text>
+          <Text style={{ color: '#F5F1E8', marginTop: 4, fontSize: 16 }}>Language • AI • Culture</Text>
+          <Text style={{ color: '#F6C453', marginTop: 2, fontSize: 13 }}>Learn • Speak • Preserve</Text>
+        </Animated.View>
+      </View>
+      <View style={{ height: '46%' }}>
+        <Image source={require('../assets/brand/splash-huts.jpg')} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+        <LinearGradient colors={['#070D1F', 'rgba(7,13,31,0)', 'rgba(7,13,31,0.85)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFillObject} />
+        <View style={{ position: 'absolute', bottom: 28, left: 0, right: 0, alignItems: 'center', gap: 8 }}>
+          <ActivityIndicator color="#F6C453" size="large" />
+          <Text style={{ color: '#F5F1E8', fontSize: 13 }}>Initializing your learning journey...</Text>
+        </View>
+      </View>
     </Animated.View>
   );
 }

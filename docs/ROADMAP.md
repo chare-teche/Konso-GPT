@@ -2,7 +2,7 @@
 Legend: **Done** works and is tested at the level noted in TESTING.md · **Partial** · **Not built**.
 | Area | Status | Notes |
 |---|---|---|
-| 1 Splash | Done | animated emblem, tagline |
+| 1 Splash | Done | gold logo, "Language • AI • Culture", Konso houses, loading text |
 | 2 Onboarding | Done | 3 slides, optional name |
 | 3 Authentication | Partial | register, login, logout, delete account in Settings (needs your server) |
 | 4 Home dashboard | Done | greeting, search, phrase, feature cards, progress, continue learning, recent chats, quick actions |

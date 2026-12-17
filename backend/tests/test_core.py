@@ -72,6 +72,7 @@ def test_api_endpoints(tmp_path, monkeypatch):
     assert c.get("/admin").status_code == 200
     st = c.get("/admin/stats", headers=H(adm)).json()
     assert st["users_total"] == 2 and st["ai_requests"]["total"] >= 1 and st["translations"]["total"] >= 1 and st["dictionary_searches"]["total"] >= 1
+    assert len(st["signups_14d"]) == 14 and sum(d["count"] for d in st["signups_14d"]) == 2
     assert c.get("/admin/stats", headers=H(usr)).status_code == 403
     # suspend and restore
     uid = [u for u in c.get("/admin/users", headers=H(adm)).json() if u["email"] == "a@example.org"][0]["id"]

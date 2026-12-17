@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, ScrollView, TextInputProps, Modal, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, ScrollView, TextInputProps, Modal, Pressable, ActivityIndicator, Alert } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
@@ -10,12 +11,13 @@ import { FadeIn, Press } from './anim';
 export type IconName = keyof typeof Ionicons.glyphMap;
 
 /* ---------- layout ---------- */
-export function Screen({ title, sub, children, scroll = true, right }: { title: string; sub?: string; children: React.ReactNode; scroll?: boolean; color?: string; right?: React.ReactNode }) {
+export function Screen({ title, sub, children, scroll = true, right, icon }: { title: string; sub?: string; children: React.ReactNode; scroll?: boolean; color?: string; right?: React.ReactNode; icon?: IconName }) {
   const { t } = useApp();
   const body = <View style={{ padding: 20, paddingTop: 12, paddingBottom: 28, gap: 12, flex: scroll ? undefined : 1 }}>{children}</View>;
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       <FadeIn y={-6} style={{ paddingHorizontal: 20, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {icon ? <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={24} color={t.gold} /></View> : null}
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: '700', color: t.ink }}>{title}</Text>
           {sub ? <Text style={{ color: t.mute, marginTop: 2, fontSize: 14 }}>{sub}</Text> : null}
@@ -62,11 +64,11 @@ export function Btn({ label, onPress, ghost, variant, size = 'md', icon, loading
     </Press>
   );
 }
-export function IconBtn({ icon, label, onPress, variant = 'tonal', disabled, loading }: { icon: IconName; label: string; onPress: () => void; variant?: 'filled' | 'tonal' | 'plain'; disabled?: boolean; loading?: boolean }) {
+export function IconBtn({ icon, label, onPress, variant = 'tonal', disabled, loading, gold }: { icon: IconName; label: string; onPress: () => void; variant?: 'filled' | 'tonal' | 'plain'; disabled?: boolean; loading?: boolean; gold?: boolean }) {
   const { t } = useApp();
   const off = !!disabled || !!loading;
   const bg = off ? t.card2 : variant === 'filled' ? t.accent : variant === 'tonal' ? t.accentSoft : 'transparent';
-  const fg = off ? t.mute : variant === 'filled' ? t.onAccent : t.accent;
+  const fg = off ? t.mute : variant === 'filled' ? t.onAccent : gold ? t.gold : t.accent;
   return (
     <Press onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy: !!loading }}
       style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -123,7 +125,7 @@ export function Field(p: TextInputProps & { label?: string }) {
     </View>
   );
 }
-export function SearchField({ value, onChangeText, placeholder, onSubmit }: { value: string; onChangeText: (s: string) => void; placeholder: string; onSubmit?: () => void }) {
+export function SearchField({ value, onChangeText, placeholder, onSubmit, mic }: { value: string; onChangeText: (s: string) => void; placeholder: string; onSubmit?: () => void; mic?: boolean }) {
   const { t } = useApp();
   return (
     <View style={{ minHeight: 52, borderRadius: 26, borderWidth: 1, borderColor: t.line, backgroundColor: t.card2, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 4, gap: 8 }}>
@@ -131,6 +133,7 @@ export function SearchField({ value, onChangeText, placeholder, onSubmit }: { va
       <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={t.mute} accessibilityLabel={placeholder} selectionColor={t.accent}
         autoCapitalize="none" returnKeyType="search" onSubmitEditing={onSubmit} style={{ flex: 1, color: t.ink, fontSize: 16, paddingVertical: 12 }} />
       {value ? <IconBtn icon="close-circle" label="Clear search" variant="plain" onPress={() => onChangeText('')} /> : null}
+      {mic ? <IconBtn icon="mic-outline" label="Voice input (not available yet)" variant="plain" onPress={() => soon('Voice input', VOICE_WHY)} /> : null}
     </View>
   );
 }
@@ -195,17 +198,52 @@ export function EntryCard({ e, onCorrect, onOpen, delay = 0 }: { e: Entry; onCor
   const { t, s, toggleFav } = useApp();
   const fav = s.favorites.includes(e.i);
   const inner = (
-    <Card delay={delay} style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ color: t.accent, fontSize: 22 * s.scale, fontWeight: '700', flexShrink: 1 }}>{e.x}</Text>
-        <IconBtn icon={fav ? 'star' : 'star-outline'} label={fav ? 'Remove from favourites' : 'Add to favourites'} variant={fav ? 'tonal' : 'plain'} onPress={() => toggleFav(e.i)} />
+    <Card delay={delay} style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Text style={{ color: t.ink, fontSize: 24 * s.scale, fontWeight: '700', flex: 1 }}>{e.x}</Text>
+        <SoonBtn />
+        <IconBtn icon={fav ? 'star' : 'star-outline'} label={fav ? 'Remove from favourites' : 'Add to favourites'} variant="plain" gold={fav} onPress={() => toggleFav(e.i)} />
       </View>
-      <Text style={{ color: t.ink, fontSize: 17 * s.scale }}>{e.a}</Text>
-      <Text style={{ color: t.mute, fontSize: 14 }}>{e.e}{e.p ? `  ·  ${e.p}` : ''}  ·  p. {e.g}</Text>
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' }}><Chip kind="wa" label="Not yet reviewed" /><Chip label="Karatte" /></View>
-      {onCorrect && !onOpen ? <View style={{ marginTop: 8 }}><Btn variant="secondary" size="sm" icon="create-outline" label="Suggest a correction" onPress={onCorrect} /></View> : null}
+      <Text style={{ color: t.ink, fontSize: 16 * s.scale }}><Text style={{ color: t.mute }}>English: </Text>{e.e}{e.p ? `  ·  ${e.p}` : ''}</Text>
+      <Text style={{ color: t.ink, fontSize: 16 * s.scale }}><Text style={{ color: t.mute }}>Amharic: </Text>{e.a}</Text>
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: 4, flexWrap: 'wrap', alignItems: 'center' }}><Chip kind="wa" label="Not yet reviewed" /><Chip label="Karatte" /><Text style={{ color: t.mute, fontSize: 12 }}>p. {e.g}</Text></View>
+      <View style={{ flexDirection: 'row', marginTop: 6 }}><Btn size="sm" variant={fav ? 'selected' : 'outline'} icon={fav ? 'star' : 'star-outline'} label={fav ? 'Saved to favourites' : 'Add to Favorite'} onPress={() => toggleFav(e.i)} /></View>
+      {onCorrect && !onOpen ? <View style={{ marginTop: 4 }}><Btn variant="secondary" size="sm" icon="create-outline" label="Suggest a correction" onPress={onCorrect} /></View> : null}
     </Card>
   );
   return onOpen ? <Press onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${e.x}, ${e.e}. Open details`}>{inner}</Press> : inner;
+}
+/* ---------- design-poster components: gradient tiles, bot avatar, honest "not available yet" controls ---------- */
+export const GRAD: Record<string, string[]> = { dict: ['#C94E08', '#9F2F06'], learn: ['#2D6BFF', '#1B3FC4'], chat: ['#7C3AED', '#5B21B6'], tr: ['#0A875A', '#036545'], gold: ['#FFC83D', '#F59E0B'] };
+export function Tile({ k, title, sub, icon, onPress, delay = 0, width = '47.5%', minHeight = 112 }: { k: string; title: string; sub?: string; icon: IconName; onPress: () => void; delay?: number; width?: string; minHeight?: number }) {
+  return (
+    <FadeIn delay={delay} style={{ width: width as never }}>
+      <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={sub ? `${title}. ${sub}` : title} style={{ borderRadius: 20, overflow: 'hidden' }}>
+        <LinearGradient colors={GRAD[k] as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 14, minHeight, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Ionicons name={icon} size={32} color="#fff" />
+          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 17, textAlign: 'center' }}>{title}</Text>
+          {sub ? <Text style={{ color: '#fff', fontSize: 12.5, textAlign: 'center', opacity: 0.95 }}>{sub}</Text> : null}
+        </LinearGradient>
+      </Press>
+    </FadeIn>
+  );
+}
+export function GoldBtn({ label, onPress, icon }: { label: string; onPress: () => void; icon?: IconName }) {
+  return (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ borderRadius: 14, overflow: 'hidden' }}>
+      <LinearGradient colors={GRAD.gold as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 18 }}>
+        {icon ? <Ionicons name={icon} size={18} color="#1A0F00" /> : null}<Text style={{ color: '#1A0F00', fontWeight: '700', fontSize: 16 }}>{label}</Text>
+      </LinearGradient>
+    </Press>
+  );
+}
+export function BotAvatar({ size = 38 }: { size?: number }) {
+  return <View accessibilityLabel="AI assistant" style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}><LinearGradient colors={['#3B82F6', '#1D4ED8']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="hardware-chip" size={size * 0.55} color="#fff" /></LinearGradient></View>;
+}
+export const LISTEN_WHY = 'Audio for Afaa Xonso needs recordings from native speakers, reviewed by the community. No text-to-speech is used because it would pronounce Konso words wrongly. You can help by recording words in More › Record a word.';
+export const VOICE_WHY = 'Speech recognition for Afaa Xonso needs recorded speech from native speakers first. It is on the roadmap and will be added once there is enough consented, reviewed audio.';
+export const soon = (what: string, why: string) => Alert.alert(`${what} is not available yet`, why);
+export function SoonBtn({ label = 'Listen (not available yet)' }: { label?: string }) {
+  return <IconBtn icon="volume-high-outline" label={label} variant="tonal" onPress={() => soon('Listening', LISTEN_WHY)} />;
 }
 export const s = { row: { flexDirection: 'row' as const, gap: 8, flexWrap: 'wrap' as const } };

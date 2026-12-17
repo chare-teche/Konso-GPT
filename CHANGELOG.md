@@ -1,4 +1,10 @@
 # Changelog
+## 0.5.0
+- UI rebuilt to follow the owner's two design posters (kept in `design/`): gold crown-H logo, Konso house imagery, gradient feature tiles (chat purple, translate green, dictionary orange, learn blue), hero banner with the dictionary-backed greeting, poster-style chat bubbles with bot avatar, translate screen with flags, swap, Translate button and quick actions, dictionary cards with English and Amharic lines and Add to Favorite, learn screen with progress, Continue Lesson and gradient lesson categories, profile card, new splash with loading text.
+- Navigation: five tabs as in the poster; the menu button opens More.
+- Controls the posters show but that cannot work yet (listen, voice input, premium, notifications) are visible but explain honestly that they are not available.
+- Admin panel restyled: sidebar, coloured stat cards, 14-day sign-up chart, recent activity from the audit log.
+- Brand assets now built from the owner's posters (`brand/build_from_design.py`).
 ## 0.4.0
 - Brand: original emblem, launcher and adaptive icons, splash, wordmark, SVG, brand kit and generator script.
 - Design: navy, gold and orange palette with coloured feature cards; reduced-motion support; skeleton and pop-in animations.

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Text, View, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Card, Chip, Btn, Choice, SectionLabel } from '../../src/ui';
+import { Screen, Card, Chip, Btn, Choice, SectionLabel, Tile, GoldBtn } from '../../src/ui';
 import { Press, FadeIn, Bar, useShake, usePop } from '../../src/anim';
 import { useApp } from '../../src/store';
 import { ENTRIES, Entry } from '../../src/dictionary';
@@ -15,8 +15,13 @@ function question(): { q: Entry; opts: Entry[] } {
   while (opts.length < 4) { const o = pick(POOL); if (!opts.some((x) => x.x === o.x) && o.e !== q.e) opts.push(o); }
   return { q, opts: opts.sort(() => Math.random() - 0.5) };
 }
+const KIND = ['dict', 'learn', 'tr', 'chat'];
 export default function Learn() {
   const { t, s, set, touch } = useApp();
+  const overall = Math.round((LESSONS.reduce((a, l) => a + (s.lessonDone[l.id] || 0), 0) / (LESSONS.length * 100)) * 100);
+  const mastered = LESSONS.filter((l) => (s.lessonDone[l.id] || 0) >= 100).length;
+  const cont = LESSONS.find((l) => l.id === s.lastLesson);
+  const next = cont ? { l: cont, started: true } : { l: LESSONS.find((l) => s.lessonDone[l.id] === undefined) || LESSONS[0], started: false };
   const [n, setN] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -31,22 +36,25 @@ export default function Learn() {
     set({ answered: s.answered + 1, correct: s.correct + (ok ? 1 : 0), best: Math.max(s.best, st) });
   }
   return (
-    <Screen title="Learn" sub="Draft lessons built from dictionary entries">
-      <SectionLabel c="Lessons" />
+    <Screen title="Learn" icon="school" sub="Draft lessons built from dictionary entries">
+      <Card style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <Text style={{ color: t.ink, fontSize: 18, fontWeight: '700' }}>Your Progress</Text>
+          <Text style={{ color: t.gold, fontSize: 20, fontWeight: '700' }}>{overall}%</Text>
+        </View>
+        <Bar value={overall / 100} color={t.accent} track={t.line} />
+        <Text style={{ color: t.mute, fontSize: 13 }}>{mastered} / {LESSONS.length} lessons mastered</Text>
+      </Card>
+      <Card style={{ gap: 6 }}>
+        <Text style={{ color: t.mute, fontSize: 13 }}>{next.started ? 'Continue Lesson' : 'Next Lesson'}</Text>
+        <Text style={{ color: t.ink, fontSize: 20, fontWeight: '700' }}>{next.l.title}</Text>
+        <View style={{ marginTop: 6 }}><GoldBtn icon="play" label={next.started ? 'Resume' : 'Start Lesson'} onPress={() => router.push({ pathname: '/lesson', params: { id: next.l.id } })} /></View>
+      </Card>
+      <SectionLabel c="Lesson categories" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {LESSONS.map((l, i) => {
-          const total = lessonEntries(l).length; const best = s.lessonDone[l.id] || 0;
-          return (
-            <FadeIn key={l.id} delay={i * 60} style={{ width: '47.5%' }}>
-              <Press accessibilityRole="button" accessibilityLabel={`${l.title}, ${total} words, best score ${best} percent`} onPress={() => router.push({ pathname: '/lesson', params: { id: l.id } })}
-                style={{ backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 18, padding: 14, gap: 8, minHeight: 132 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={l.icon as never} size={22} color={t.accent} /></View>
-                <Text style={{ color: t.ink, fontWeight: '700' }}>{l.title}</Text>
-                <Text style={{ color: t.mute, fontSize: 12 }}>{total} words · best {best}%</Text>
-                <Bar value={best / 100} color={t.accent} track={t.line} />
-              </Press>
-            </FadeIn>
-          );
+          const total = lessonEntries(l).length; const best = s.lessonDone[l.id];
+          return <Tile key={l.id} k={KIND[i % 4]} title={l.title} sub={`${total} words · ${best === undefined ? 'not started' : `best ${best}%`}`} icon={l.icon as never} delay={i * 60} minHeight={104} onPress={() => router.push({ pathname: '/lesson', params: { id: l.id } })} />;
         })}
       </View>
       <Card><Text style={{ color: t.mute, fontSize: 13 }}>Lessons are drafts. Xonso and Amharic forms come straight from the dictionary and have not been reviewed by native speakers yet.</Text></Card>

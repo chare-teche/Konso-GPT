@@ -13,7 +13,7 @@ export default function TabsLayout() {
     <Tabs screenOptions={{
       headerShown: false, animation: 'fade', lazy: true, sceneStyle: { backgroundColor: t.bg },
       tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.mute,
-      tabBarLabelStyle: { fontSize: 10.5, fontWeight: '600' },
+      tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, borderTopWidth: 1, height: 56 + bottom, paddingBottom: bottom, paddingTop: 6 },
     }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home', 'home-outline') }} />
@@ -21,8 +21,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="translate" options={{ title: 'Translate', tabBarIcon: icon('language', 'language-outline') }} />
       <Tabs.Screen name="dictionary" options={{ title: 'Dictionary', tabBarIcon: icon('book', 'book-outline') }} />
       <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: icon('school', 'school-outline') }} />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid', 'grid-outline') }} />
-      {['community', 'settings', 'review', 'audio', 'lesson', 'favorites', 'progress', 'profile', 'about'].map((n) => <Tabs.Screen key={n} name={n} options={{ href: null }} />)}
+      {['more', 'community', 'settings', 'review', 'audio', 'lesson', 'favorites', 'progress', 'profile', 'about'].map((n) => <Tabs.Screen key={n} name={n} options={{ href: null }} />)}
     </Tabs>
   );
 }

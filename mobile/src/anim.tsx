@@ -75,7 +75,7 @@ export function Bar({ value, color, track }: { value: number; color: string; tra
 export function Logo({ size = 56 }: { size?: number; light?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { go(v, 1, { spring: true }); }, []);
-  return <Animated.Image accessibilityLabel="Konso-GPT emblem" source={require('../assets/brand/emblem.png')} style={{ width: size, height: size, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }} />;
+  return <Animated.Image accessibilityLabel="Konso-GPT logo" resizeMode="contain" source={require('../assets/brand/logo.png')} style={{ width: size * 1.02, height: size, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }} />;
 }
 export function Flip({ flipped, front, back, height = 170 }: { flipped: boolean; front: React.ReactNode; back: React.ReactNode; height?: number }) {
   const v = useRef(new Animated.Value(0)).current;
