@@ -26,7 +26,7 @@ function Splash({ onDone }: { onDone: () => void }) {
         </Animated.View>
       </View>
       <View style={{ height: '46%' }}>
-        <Image source={require('../assets/brand/splash-huts.jpg')} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+        <Image source={require('../assets/photos/splash.jpg')} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
         <LinearGradient colors={['#070D1F', 'rgba(7,13,31,0)', 'rgba(7,13,31,0.85)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFillObject} />
         <View style={{ position: 'absolute', bottom: 28, left: 0, right: 0, alignItems: 'center', gap: 8 }}>
           <ActivityIndicator color="#F6C453" size="large" />
@@ -39,6 +39,6 @@ function Splash({ onDone }: { onDone: () => void }) {
 function Inner() {
   const { t, s, ready, set } = useApp();
   const [splash, setSplash] = useState(true);
-  return (<><StatusBar style={t.isDark ? 'light' : 'dark'} /><Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.bg } }} />{ready && !s.onboarded && !splash ? <Onboarding onDone={(name) => set({ onboarded: true, name: name.trim() })} /> : null}{splash ? <Splash onDone={() => setSplash(false)} /> : null}</>);
+  return (<><StatusBar style={t.isDark ? 'light' : 'dark'} /><Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.bg } }}><Stack.Screen name="(tabs)" /><Stack.Screen name="auth" options={{ animation: 'slide_from_bottom' }} /></Stack>{ready && !s.onboarded && !splash ? <Onboarding onDone={(name) => set({ onboarded: true, name: name.trim() })} /> : null}{splash ? <Splash onDone={() => setSplash(false)} /> : null}</>);
 }
 export default function Root() { return (<Provider><Inner /></Provider>); }

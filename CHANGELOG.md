@@ -1,4 +1,11 @@
 # Changelog
+## 0.6.0
+- Design: 20 individual 1080x2340 screen designs (`design/screens`), admin previews, logo kit, animation previews, button and navigation specs. All Konso words in the designs come from the dictionary.
+- Navigation: exactly five permanent tabs (Home, Learn, Chat, Translate, More) with a sliding gold indicator, Android safe-area support and per-screen tab ownership. Dictionary is reached from Home and More.
+- New screens: Culture (UNESCO-sourced), Voice (recording with live waveform), Notifications (from real activity), Account (login and register), redesigned Settings and More, progress ring.
+- Buttons: danger variant, floating action button (Dictionary), progress ring, confirmation alerts for every destructive action.
+- Admin panel: 12 sections. Real: overview, users and roles, dictionary browser, translation review, AI configuration with daily limit, moderation, security checklist, audit log, CSV and JSON reports. Clearly marked not built: lessons authoring, premium, push notifications.
+- Photography and logo cut from the owner's posters; launcher icon, splash and favicon updated.
 ## 0.5.0
 - UI rebuilt to follow the owner's two design posters (kept in `design/`): gold crown-H logo, Konso house imagery, gradient feature tiles (chat purple, translate green, dictionary orange, learn blue), hero banner with the dictionary-backed greeting, poster-style chat bubbles with bot avatar, translate screen with flags, swap, Translate button and quick actions, dictionary cards with English and Amharic lines and Add to Favorite, learn screen with progress, Continue Lesson and gradient lesson categories, profile card, new splash with loading text.
 - Navigation: five tabs as in the poster; the menu button opens More.

@@ -2,7 +2,7 @@ import hmac, json, os, re, secrets, uuid, datetime as dt
 from pathlib import Path
 from typing import Literal, Optional
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, String, Text, DateTime, Integer, Boolean, inspect, text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
@@ -79,6 +79,11 @@ class AuditLog(Base):
     target: Mapped[str] = mapped_column(String(100), default="")
     at: Mapped[dt.datetime] = mapped_column(DateTime, default=now)
 
+class Setting(Base):
+    __tablename__ = "settings"
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, default="")
+
 class UsageLog(Base):
     __tablename__ = "usage_logs"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -95,7 +100,13 @@ _migrate()
 ENTRIES = load_entries()
 DIALECTS = ["Karatte", "Faasha", "Tuuro", "Xolme"]
 Dialect = Literal["Karatte", "Faasha", "Tuuro", "Xolme"]
-app = FastAPI(title="Konso-GPT API", version="0.4.0")
+app = FastAPI(title="Konso-GPT API", version="0.6.0")
+
+AI_DEFAULTS = {"llm_enabled": "true", "llm_model": "", "llm_system_prompt": "", "llm_daily_limit": "0"}
+def get_settings(s: Session) -> dict:
+    out = dict(AI_DEFAULTS)
+    for r in s.query(Setting).all(): out[r.key] = r.value
+    return out
 
 def db():
     s = SessionLocal()
@@ -159,9 +170,15 @@ def translate(body: TranslateIn, s: Session = Depends(db)):
 def chat(body: ChatIn, s: Session = Depends(db)):
     s.add(UsageLog(kind="chat")); s.commit()
     r = answer(ENTRIES, body.message, body.dialect)
-    if r["sources"] and os.environ.get("LLM_API_KEY"):
-        try: r["explanation"] = llm_explain(body.message, r["answer"])
-        except Exception: pass   # fall back to the plain retrieval answer
+    cfg = get_settings(s)
+    if r["sources"] and os.environ.get("LLM_API_KEY") and cfg["llm_enabled"] == "true":
+        limit = int(cfg["llm_daily_limit"] or 0)
+        used = s.query(func.count(UsageLog.id)).filter(UsageLog.kind == "llm", UsageLog.at >= now() - dt.timedelta(days=1)).scalar()
+        if not limit or used < limit:
+            try:
+                r["explanation"] = llm_explain(body.message, r["answer"], model=cfg["llm_model"] or None, system=cfg["llm_system_prompt"] or None)
+                s.add(UsageLog(kind="llm")); s.commit()
+            except Exception: pass   # fall back to the plain retrieval answer
     return r
 
 # ---------- accounts ----------
@@ -220,8 +237,10 @@ def contribute(body: ContribIn, u=Depends(optional_user), s: Session = Depends(d
     return {"id": c.id, "status": c.status}
 
 @app.get("/contributions")
-def list_contribs(status: str = "PENDING", _=Depends(staff), s: Session = Depends(db)):
-    rows = s.query(Contribution).filter(Contribution.status == status).order_by(Contribution.id).all()
+def list_contribs(status: str = "PENDING", kind: Optional[str] = None, _=Depends(staff), s: Session = Depends(db)):
+    q = s.query(Contribution).filter(Contribution.status == status)
+    if kind: q = q.filter(Contribution.kind == kind)
+    rows = q.order_by(Contribution.id).all()
     return [{k: getattr(r, k) for k in ("id", "kind", "english", "afaa_xonso", "amharic", "dialect", "note", "status")} for r in rows]
 
 @app.patch("/contributions/{cid}")
@@ -340,8 +359,52 @@ def stats(_=Depends(admin), s: Session = Depends(db)):
         "dictionary_searches": {"total": usage("search"), "last_7d": usage("search", 7)},
         "pending": {"contributions": pending(Contribution), "reviews": pending(Review), "audio": pending(AudioFile)},
         "dictionary_entries": len(ENTRIES),
+        "roles": {r: s.query(func.count(User.id)).filter(User.role == r).scalar() for r in ("user", "reviewer", "admin")},
+        "security": {"secret_key_from_env": bool(os.environ.get("SECRET_KEY")), "admin_token_set": bool(os.environ.get("ADMIN_TOKEN")), "login_rate_limit": "10 attempts per 5 minutes per address", "https": "terminate TLS in a reverse proxy"},
         "health": {"database": "ok", "llm_configured": bool(os.environ.get("LLM_API_KEY")), "audio_dir_writable": os.access(AUDIO_DIR, os.W_OK)},
     }
+
+@app.get("/admin/dictionary")
+def admin_dictionary(q: str = Query("", max_length=100), limit: int = Query(40, ge=1, le=100), _=Depends(admin)):
+    rows = search(ENTRIES, q, "any", None, limit) if q.strip() else ENTRIES[:limit]
+    return {"total": len(ENTRIES), "results": [{k: e.get(k) for k in ("id", "english", "part_of_speech", "afaa_xonso", "amharic", "dialect", "page", "verification_status")} for e in rows]}
+
+class AISettings(BaseModel):
+    llm_enabled: bool
+    llm_model: str = Field(default="", max_length=80)
+    llm_system_prompt: str = Field(default="", max_length=2000)
+    llm_daily_limit: int = Field(default=0, ge=0, le=1000000)
+
+@app.get("/admin/settings")
+def read_settings(_=Depends(admin), s: Session = Depends(db)):
+    c = get_settings(s)
+    return {"llm_enabled": c["llm_enabled"] == "true", "llm_model": c["llm_model"], "llm_system_prompt": c["llm_system_prompt"], "llm_daily_limit": int(c["llm_daily_limit"] or 0),
+            "provider_key_configured": bool(os.environ.get("LLM_API_KEY")), "default_model": os.environ.get("LLM_MODEL", "claude-sonnet-5-5"),
+            "llm_calls_24h": s.query(func.count(UsageLog.id)).filter(UsageLog.kind == "llm", UsageLog.at >= now() - dt.timedelta(days=1)).scalar()}
+
+@app.put("/admin/settings")
+def write_settings(body: AISettings, a=Depends(admin), s: Session = Depends(db)):
+    for k, v in {"llm_enabled": "true" if body.llm_enabled else "false", "llm_model": body.llm_model.strip(), "llm_system_prompt": body.llm_system_prompt.strip(), "llm_daily_limit": str(body.llm_daily_limit)}.items():
+        row = s.get(Setting, k)
+        if row: row.value = v
+        else: s.add(Setting(key=k, value=v))
+    s.commit(); audit(s, who(a), "update_ai_settings", "settings")
+    return {"saved": True}
+
+@app.get("/admin/report.csv", response_class=PlainTextResponse)
+def report_csv(_=Depends(admin), s: Session = Depends(db)):
+    st = stats(_, s)
+    rows = [("metric", "value"), ("users_total", st["users_total"]), ("users_active_7d", st["users_active_7d"]), ("users_new_7d", st["users_new_7d"]), ("users_suspended", st["users_suspended"]),
+            ("ai_requests_total", st["ai_requests"]["total"]), ("ai_requests_7d", st["ai_requests"]["last_7d"]), ("translations_total", st["translations"]["total"]), ("translations_7d", st["translations"]["last_7d"]),
+            ("dictionary_searches_total", st["dictionary_searches"]["total"]), ("dictionary_searches_7d", st["dictionary_searches"]["last_7d"]), ("dictionary_entries", st["dictionary_entries"]),
+            ("pending_suggestions", st["pending"]["contributions"]), ("pending_reviews", st["pending"]["reviews"]), ("pending_recordings", st["pending"]["audio"])] + [(f"signups_{d['date']}", d["count"]) for d in st["signups_14d"]]
+    return PlainTextResponse("\n".join(f"{k},{v}" for k, v in rows) + "\n", headers={"Content-Disposition": "attachment; filename=konso-gpt-report.csv"})
+
+@app.get("/admin/logo.png", include_in_schema=False)
+def admin_logo(): return FileResponse(Path(__file__).with_name("static") / "admin-logo.png")
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon(): return FileResponse(Path(__file__).with_name("static") / "favicon.png")
 
 @app.get("/admin/audit")
 def audit_log(_=Depends(admin), s: Session = Depends(db)):

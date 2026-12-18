@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Text, FlatList } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Screen, Chip, ChipRow, SearchField, EntryCard, EmptyState, WordDetail } from '../../src/ui';
+import { Screen, Chip, ChipRow, SearchField, EntryCard, EmptyState, WordDetail, Fab } from '../../src/ui';
 import { useApp } from '../../src/store';
 import { search, Lang, ENTRIES, Entry } from '../../src/dictionary';
 
@@ -24,6 +24,7 @@ export default function Dictionary() {
         contentContainerStyle={{ gap: 10, paddingBottom: 24, flexGrow: 1 }}
         ListEmptyComponent={q ? <EmptyState icon="search-outline" title="No entry found" text="We will not guess. You can suggest this word in Community." /> : <EmptyState icon="book-outline" title="Search the dictionary" text="Type a word in English, Afaa Xonso or Amharic. Tap a result for details." />}
         renderItem={({ item }) => <EntryCard e={item} onOpen={() => setSel(item)} />} />
+      <Fab label="Suggest a word" onPress={() => router.push('/community' as never)} />
       <WordDetail e={sel} onClose={() => setSel(null)} onCorrect={(e) => router.push({ pathname: '/community', params: { en: e.e, x: e.x, am: e.a } })} />
     </Screen>
   );

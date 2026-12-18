@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, ScrollView, TextInputProps, Modal, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 import { useApp } from './store';
 import { Entry, SOURCE, STATUS_LABEL } from './dictionary';
-import { FadeIn, Press } from './anim';
+import { FadeIn, Press, go } from './anim';
+import { Animated } from 'react-native';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -48,12 +50,12 @@ export function EmptyState({ icon, title, text }: { icon: IconName; title: strin
 }
 
 /* ---------- buttons: one component, six states ---------- */
-type Variant = 'primary' | 'secondary' | 'outline' | 'selected';
+type Variant = 'primary' | 'secondary' | 'outline' | 'selected' | 'danger';
 export function Btn({ label, onPress, ghost, variant, size = 'md', icon, loading, disabled, selected }: { label: string; onPress: () => void; ghost?: boolean; variant?: Variant; size?: 'md' | 'sm'; icon?: IconName; loading?: boolean; disabled?: boolean; selected?: boolean; color?: string }) {
   const { t } = useApp();
   const v: Variant = selected ? 'selected' : variant || (ghost ? 'outline' : 'primary');
   const off = !!disabled || !!loading; const sm = size === 'sm';
-  const pal = { primary: [t.accent, t.onAccent, t.accent], secondary: [t.accentSoft, t.accent, t.accentSoft], outline: ['transparent', t.ink, t.line], selected: [t.accentSoft, t.accent, t.accent] }[v];
+  const pal = { primary: [t.accent, t.onAccent, t.accent], secondary: [t.accentSoft, t.accent, t.accentSoft], outline: ['transparent', t.ink, t.line], selected: [t.accentSoft, t.accent, t.accent], danger: ['transparent', t.ai, t.ai] }[v];
   const bg = disabled ? t.card2 : pal[0]; const fg = disabled ? t.mute : pal[1]; const bd = disabled ? t.line : pal[2];
   return (
     <Press onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy: !!loading, selected: !!selected }}
@@ -214,7 +216,7 @@ export function EntryCard({ e, onCorrect, onOpen, delay = 0 }: { e: Entry; onCor
   return onOpen ? <Press onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${e.x}, ${e.e}. Open details`}>{inner}</Press> : inner;
 }
 /* ---------- design-poster components: gradient tiles, bot avatar, honest "not available yet" controls ---------- */
-export const GRAD: Record<string, string[]> = { dict: ['#C94E08', '#9F2F06'], learn: ['#2D6BFF', '#1B3FC4'], chat: ['#7C3AED', '#5B21B6'], tr: ['#0A875A', '#036545'], gold: ['#FFC83D', '#F59E0B'] };
+export const GRAD: Record<string, string[]> = { dict: ['#C94E08', '#9F2F06'], learn: ['#7C3AED', '#5B21B6'], chat: ['#2D6BFF', '#1B3FC4'], tr: ['#0A875A', '#036545'], gold: ['#FFC83D', '#F59E0B'] };
 export function Tile({ k, title, sub, icon, onPress, delay = 0, width = '47.5%', minHeight = 112 }: { k: string; title: string; sub?: string; icon: IconName; onPress: () => void; delay?: number; width?: string; minHeight?: number }) {
   return (
     <FadeIn delay={delay} style={{ width: width as never }}>
@@ -247,3 +249,34 @@ export function SoonBtn({ label = 'Listen (not available yet)' }: { label?: stri
   return <IconBtn icon="volume-high-outline" label={label} variant="tonal" onPress={() => soon('Listening', LISTEN_WHY)} />;
 }
 export const s = { row: { flexDirection: 'row' as const, gap: 8, flexWrap: 'wrap' as const } };
+
+/* ---------- floating action button and progress ring ---------- */
+export function Fab({ icon = 'add', label, onPress }: { icon?: IconName; label: string; onPress: () => void }) {
+  const { t } = useApp();
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', right: 16, bottom: 16 }}>
+      <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ width: 58, height: 58, borderRadius: 29, overflow: 'hidden', elevation: 8, shadowColor: t.accent, shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }}>
+        <LinearGradient colors={['#FFA02E', '#F27608']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={28} color="#2A1400" /></LinearGradient>
+      </Press>
+    </View>
+  );
+}
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+export function ProgressRing({ value, size = 150, label, sub }: { value: number; size?: number; label?: string; sub?: string }) {
+  const { t } = useApp(); const r = size / 2 - 11; const c = 2 * Math.PI * r;
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { go(v, Math.max(0, Math.min(100, value)) / 100, { ms: 800, native: false }); }, [value]);
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={`${label || value + '%'} ${sub || ''}`} accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }} style={{ width: size, height: size }}>
+      <Svg width={size} height={size}>
+        <Defs><SvgGradient id="ring" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFD25C" /><Stop offset="1" stopColor="#FF8A1F" /></SvgGradient></Defs>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.line} strokeWidth={12} fill="none" />
+        <AnimatedCircle cx={size / 2} cy={size / 2} r={r} stroke="url(#ring)" strokeWidth={12} strokeLinecap="round" fill="none" strokeDasharray={`${c}`} strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [c, 0] }) as never} rotation={-90} origin={`${size / 2}, ${size / 2}`} />
+      </Svg>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: t.ink, fontSize: size * 0.24, fontWeight: '700' }}>{label ?? `${Math.round(value)}%`}</Text>
+        {sub ? <Text style={{ color: t.mute, fontSize: 12 }}>{sub}</Text> : null}
+      </View>
+    </View>
+  );
+}

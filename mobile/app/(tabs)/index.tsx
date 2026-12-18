@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, Chip, SearchField, SectionLabel, IconBtn, CopyBtn, Btn, Tile, SoonBtn, Sheet, EmptyState } from '../../src/ui';
+import { Card, Chip, SearchField, SectionLabel, IconBtn, CopyBtn, Btn, Tile, SoonBtn } from '../../src/ui';
 import { FadeIn, Press, Logo, Bar } from '../../src/anim';
 import { useApp } from '../../src/store';
 import { ENTRIES, SOURCE, findEntry } from '../../src/dictionary';
@@ -15,7 +15,7 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 export default function Home() {
   const { t, s } = useApp();
-  const [q, setQ] = useState(''); const [bell, setBell] = useState(false);
+  const [q, setQ] = useState('');
   const word = useMemo(() => {
     const pool = ENTRIES.filter((e) => !e.x.includes(' ') && !e.e.includes(' ') && e.t && !/[()]/.test(e.x));
     return pool[Math.floor(Date.now() / 86400000) % pool.length];
@@ -38,14 +38,14 @@ export default function Home() {
               <Logo size={42} />
               <View><Text style={{ color: t.gold, fontSize: 22, fontWeight: '700' }}>Konso-GPT</Text><Text style={{ color: t.mute, fontSize: 11.5 }}>Learn • Speak • Preserve</Text></View>
             </View>
-            <IconBtn icon="notifications-outline" label="Notifications" variant="plain" onPress={() => setBell(true)} />
+            <IconBtn icon="notifications-outline" label="Notifications" variant="plain" onPress={() => router.push('/notifications' as never)} />
           </View>
         </SafeAreaView>
         <View style={{ padding: 20, paddingTop: 12, gap: 14 }}>
           <FadeIn><SearchField value={q} onChangeText={setQ} placeholder="Search a word in any language" onSubmit={go} mic /></FadeIn>
           <FadeIn delay={120}>
             <Press onPress={() => router.push({ pathname: '/dictionary', params: { q: phrase?.e || '' } })} accessibilityRole="button" accessibilityLabel={`${greeting()}. Phrase: ${phrase?.x} means ${phrase?.e}`} style={{ borderRadius: 22, overflow: 'hidden', height: 168, borderWidth: 1, borderColor: t.gold }}>
-              <ImageBackground source={require('../../assets/brand/hero-hut.jpg')} resizeMode="cover" style={{ flex: 1 }}>
+              <ImageBackground source={require('../../assets/photos/banner.jpg')} resizeMode="cover" style={{ flex: 1 }}>
                 <LinearGradient colors={['rgba(7,13,31,0.94)', 'rgba(7,13,31,0.6)', 'rgba(7,13,31,0.05)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, padding: 18, justifyContent: 'center', gap: 2 }}>
                   <Text style={{ color: t.mute, fontSize: 13 }}>{greeting()}{s.name ? `, ${s.name}` : ''}</Text>
                   {phrase ? (<>
@@ -98,8 +98,8 @@ export default function Home() {
             ))}
           </>) : null}
           <SectionLabel c="Culture and heritage" />
-          <Press onPress={() => router.push('/about' as never)} accessibilityRole="button" accessibilityLabel="Preserve, learn, share. About Konso-GPT" style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-            <Image source={require('../../assets/brand/culture.jpg')} resizeMode="cover" style={{ width: '100%', height: 150 }} />
+          <Press onPress={() => router.push('/culture' as never)} accessibilityRole="button" accessibilityLabel="Konso culture and heritage" style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
+            <Image source={require('../../assets/photos/huts-group.jpg')} resizeMode="cover" style={{ width: '100%', height: 150 }} />
           </Press>
           <SectionLabel c="Quick actions" />
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -112,10 +112,6 @@ export default function Home() {
           <Text style={{ color: t.mute, textAlign: 'center', fontSize: 12, marginTop: 6 }}>Our Language, Our Heritage, Our Pride.{'\n'}Konso-GPT by Chare Tech</Text>
         </View>
       </ScrollView>
-      <Sheet visible={bell} onClose={() => setBell(false)} title="Notifications">
-        <EmptyState icon="notifications-off-outline" title="Nothing new" text="Daily word reminders are not available yet. Achievements you unlock appear in Progress." />
-        <Btn variant="outline" icon="stats-chart-outline" label="Open progress" onPress={() => { setBell(false); router.push('/progress' as never); }} />
-      </Sheet>
     </View>
   );
 }

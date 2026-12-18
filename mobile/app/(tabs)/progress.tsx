@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Card, Btn, SectionLabel } from '../../src/ui';
+import { Screen, Card, Btn, SectionLabel, ProgressRing } from '../../src/ui';
 import { Bar, PopIn } from '../../src/anim';
 import { useApp } from '../../src/store';
 import { LESSONS } from '../../src/lessons';
@@ -13,13 +13,20 @@ export default function Progress() {
   const m = useMetrics(); const p = points(m); const lv = level(p);
   const streak = currentStreak(s.activeDays);
   const week = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return { k: dayKey(d), l: 'SMTWTFS'[d.getDay()] }; });
+  const overall = Math.round(LESSONS.reduce((a, l) => a + (s.lessonDone[l.id] || 0), 0) / LESSONS.length);
+  const unlocked = ACHIEVEMENTS.filter((a) => a.test(m)).length;
   const into = lv.next ? (p - lv.from) / (lv.next[1] - lv.from) : 1;
   return (
     <Screen title="Progress" sub="Everything here comes from your real activity">
       <Btn variant="outline" size="sm" icon="chevron-back" label="Back" onPress={() => router.back()} />
+      <View style={{ alignItems: 'center', marginVertical: 4 }}><ProgressRing value={overall} size={150} sub="Overall" /></View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {([['medal-outline', unlocked, 'Badges'], ['school-outline', m.lessonsStarted, 'Lessons'], ['flame-outline', streak, 'Day streak']] as const).map(([ic, n, l]) => (
+          <View key={l} style={{ flex: 1, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 16, alignItems: 'center', paddingVertical: 12, gap: 2 }}><Ionicons name={ic} size={24} color={t.gold} /><Text style={{ color: t.ink, fontSize: 22, fontWeight: '700' }}>{n}</Text><Text style={{ color: t.mute, fontSize: 12 }}>{l}</Text></View>
+        ))}
+      </View>
       <Card bg={t.card}>
-        <Text style={{ color: t.gold, fontSize: 13, fontWeight: '700' }}>LEVEL</Text>
-        <Text style={{ color: t.ink, fontSize: 32, fontWeight: '700' }}>{lv.name} · {p} points</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}><Text style={{ color: t.gold, fontSize: 24, fontWeight: '700' }}>{lv.name} <Text style={{ color: t.mute, fontSize: 14, fontWeight: '400' }}>· {p} points</Text></Text></View>
         <View style={{ marginVertical: 8 }}><Bar value={into} color={t.gold} track={t.line} /></View>
         <Text style={{ color: t.mute, fontSize: 12 }}>{lv.next ? `${lv.next[1] - p} points to ${lv.next[0]}` : 'Top level reached'}. Points: 10 per correct answer, 50 per lesson mastered, 10 per lesson started, 5 per review or suggestion, 15 per recording.</Text>
       </Card>

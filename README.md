@@ -17,7 +17,7 @@ Its source is the *English – Afaa Xonso – Amharic School Dictionary* (2022, 
 | Speech recognition and speech synthesis, Alembic migrations, PostgreSQL deployment | **Not built yet.** Native-speaker recordings must be collected and evaluated first |
 
 ## Folders
-`mobile/` Expo app · `backend/` FastAPI · `tools/` extractor · `data/` review datasets · `docs/` documentation
+`mobile/` Expo app · `backend/` FastAPI and admin panel · `tools/` extractor · `data/` review datasets · `design/` screen designs, logo kit, animations, references · `brand/` asset generators · `docs/` documentation
 
 ## Run the backend
 `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload` (set `ADMIN_TOKEN` to enable review endpoints)

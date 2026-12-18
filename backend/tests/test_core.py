@@ -83,6 +83,17 @@ def test_api_endpoints(tmp_path, monkeypatch):
     assert c.patch(f"/admin/users/{admin_id}/active", params={"active": "false"}, headers=H(adm)).status_code == 400
     assert c.patch(f"/admin/users/{uid}/active", params={"active": "true"}, headers=H(adm)).json()["active"] is True
     usr = c.post("/auth/login", json={"email": "a@example.org", "password": "longpassword2"}).json()
+    # AI settings, dictionary management, report, kind filter
+    cfg = c.get("/admin/settings", headers=H(adm)).json()
+    assert cfg["llm_enabled"] is True and "provider_key_configured" in cfg and "LLM_API_KEY" not in str(cfg)
+    assert c.put("/admin/settings", json={"llm_enabled": False, "llm_model": "m", "llm_system_prompt": "p", "llm_daily_limit": 5}, headers=H(adm)).json()["saved"]
+    assert c.get("/admin/settings", headers=H(adm)).json()["llm_daily_limit"] == 5
+    assert c.get("/admin/settings", headers=H(usr)).status_code == 403
+    d = c.get("/admin/dictionary", params={"q": "cow"}, headers=H(adm)).json()
+    assert d["total"] > 3000 and d["results"][0]["afaa_xonso"] == "okkatta"
+    assert c.get("/admin/report.csv", headers=H(adm)).text.startswith("metric,value")
+    assert c.get("/contributions", params={"kind": "translation"}, headers=H(adm)).json() == []
+    assert c.get("/admin/logo.png").status_code == 200
     # account deletion removes recordings
     assert c.delete("/auth/me", headers=H(usr)).json()["deleted"]
     assert c.get(f"/audio/{aid}/file", headers=H(adm)).status_code == 404

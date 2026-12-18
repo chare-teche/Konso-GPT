@@ -2,7 +2,7 @@
   "expo": {
     "name": "Konso-GPT",
     "slug": "konso-gpt",
-    "version": "0.4.0",
+    "version": "0.6.0",
     "scheme": "konsogpt",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
