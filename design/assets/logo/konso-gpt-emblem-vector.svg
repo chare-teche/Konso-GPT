@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Konso-GPT emblem">
+<defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1B2C5A"/><stop offset="1" stop-color="#0A1020"/></radialGradient></defs>
+<circle cx="512" cy="512" r="450" fill="url(#g)"/><circle cx="512" cy="512" r="457" fill="none" stroke="#F6C453" stroke-width="26"/><circle cx="512" cy="512" r="428" fill="none" stroke="#D79A22" stroke-width="4"/>
+<rect x="232" y="722" width="560" height="40" rx="20" fill="#FF8A1F"/><rect x="282" y="668" width="460" height="40" rx="20" fill="#F6C453"/><rect x="332" y="614" width="360" height="40" rx="20" fill="#FF8A1F"/>
+<rect x="392" y="470" width="240" height="144" fill="#C8662A"/><path d="M480 614V550a32 32 0 0 1 64 0V614z" fill="#0A1020"/>
+<polygon points="512,330 307,496 717,496" fill="#D79A22"/><polygon points="512,260 362,416 662,416" fill="#F6C453"/><polygon points="512,180 420,336 604,336" fill="#FFD983"/>
+<g stroke="#0A1020" stroke-width="5"><line x1="307" y1="496" x2="717" y2="496"/><line x1="362" y1="416" x2="662" y2="416"/><line x1="420" y1="336" x2="604" y2="336"/></g>
+<line x1="512" y1="262" x2="512" y2="222" stroke="#FFD983" stroke-width="8"/><circle cx="512" cy="218" r="12" fill="#FFD983"/>
+<g fill="none" stroke="#F6C453" stroke-linecap="butt"><path d="M751 414a70 70 0 0 1 0 72" stroke-width="16"/><path d="M780 396a112 112 0 0 1 0 108" stroke-width="14"/><path d="M808 380a154 154 0 0 1 0 140" stroke-width="12"/></g>
+<polygon points="300,286 312,318 344,330 312,342 300,374 288,342 256,330 288,318" fill="#FFD983"/></svg>
