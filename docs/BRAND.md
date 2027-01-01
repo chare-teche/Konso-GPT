@@ -1,5 +1,20 @@
-# Brand
-Konso-GPT by Chare Tech. Learn • Speak • Preserve. Our Language, Our Heritage, Our Pride.
-Emblem (original): a tiered Konso thatched house on stone terraces, sound waves for speaking, a spark for AI, inside a gold ring. Files: `brand/emblem.png`, `brand/logo.svg`, `brand/wordmark.png`, preview `brand/brand-preview.png`; app icons in `mobile/assets/brand/`. Regenerate with `python brand/generate_brand.py`.
-Colours: navy #0A1020, card #111B33, gold #F6C453, orange #FF8A1F, electric blue #4C8DFF, text #F5F1E8. Feature cards: dictionary orange, learn blue, chat purple, translate green.
-The app now uses the owner's gold crown-H logo and Konso imagery, cut from the posters in `design/` by `brand/build_from_design.py` (the posters are low resolution, so send the original logo file and photos for sharper results). The earlier original emblem is kept in `brand/` as an alternative.
+# Konso-GPT visual identity
+
+Konso-GPT by Chare Tech. **Learn • Speak • Preserve.** Our Language, Our Heritage, Our Pride.
+
+## Visual direction
+- **Primary:** obsidian black `#05070D` and deep navy `#0A1830`.
+- **Surface:** midnight navy cards `#0C1220` and raised panels `#111B2D`.
+- **Signature metal:** brushed silver `#C9D4E2` with cool white text `#F3F6FA`.
+- **Interactive accent:** electric blue `#398BFF` / `#4C9BFF`.
+- **Light theme:** cool silver-white surfaces with deep navy text and blue actions.
+
+## Interface principles
+- Premium, restrained glass-like surfaces; subtle borders and soft blue illumination.
+- High-contrast typography, generous spacing, rounded cards and touch-friendly controls.
+- Motion should be smooth and respect Android reduced-motion settings.
+- Avoid decorative gold/orange/purple/green feature coding; use silver and blue consistently.
+- Do not use generic African imagery as documentary Konso imagery. Real Konso photographs must be authentic and provenance-backed; generated illustrations must be clearly identified as generated.
+
+## Existing brand assets
+The app logo is in `mobile/assets/brand/`; supporting source assets are in `brand/` and `design/`. Preserve the existing Konso-GPT mark unless the owner supplies a replacement master logo.
