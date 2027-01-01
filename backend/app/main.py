@@ -176,7 +176,7 @@ def generate_image(body: ImageIn):
     import httpx
     endpoint = os.environ.get("IMAGE_API_URL", "").strip()
     key = os.environ.get("IMAGE_API_KEY", "").strip()
-    model = os.environ.get("IMAGE_MODEL", "gpt-image-1")
+    model = os.environ.get("IMAGE_MODEL", "gpt-image-2.6-flare")
     if not endpoint or not key:
         raise HTTPException(503, "Image generation is not configured. Set IMAGE_API_URL, IMAGE_API_KEY and IMAGE_MODEL on the server.")
     url = endpoint.rstrip("/")
