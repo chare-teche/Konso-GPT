@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, String, Text, DateTime, Integer, Boolean, inspect, text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
+from sqlalchemy.exc import SQLAlchemyError
 from .search import search
 from .rag import answer, llm_explain
 from .store import load_entries
@@ -116,6 +117,14 @@ def db():
 def audit(s: Session, actor, action: str, target: str = ""):
     s.add(AuditLog(actor=str(actor), action=action, target=target)); s.commit()
 
+def record_usage(s: Session, kind: str):
+    """Record analytics when storage is writable; never break public read endpoints."""
+    try:
+        s.add(UsageLog(kind=kind))
+        s.commit()
+    except SQLAlchemyError:
+        s.rollback()
+
 def user_from(authorization: str, s: Session):
     if not authorization.startswith("Bearer "): return None
     d = read_token(authorization[7:], SECRET)
@@ -154,7 +163,7 @@ def health(): return {"ok": True, "entries": len(ENTRIES)}
 @app.get("/dictionary/search")
 def dict_search(q: str = Query(min_length=1, max_length=100), lang: Literal["any", "en", "xon", "am"] = "any",
                 dialect: Optional[str] = None, limit: int = Query(20, ge=1, le=50), s: Session = Depends(db)):
-    s.add(UsageLog(kind="search")); s.commit()
+    record_usage(s, "search")
     return {"results": search(ENTRIES, q, lang, dialect, limit)}
 
 @app.get("/dictionary/dialects")
@@ -162,13 +171,13 @@ def dialects(): return {"dialects": [{"name": d, "entries": sum(e["dialect"] == 
 
 @app.post("/translate")
 def translate(body: TranslateIn, s: Session = Depends(db)):
-    s.add(UsageLog(kind="translate")); s.commit()
+    record_usage(s, "translate")
     res = search(ENTRIES, body.text, body.source, body.dialect, 5)
     return {"results": res, "found": bool(res), "message": None if res else "No dictionary entry found. Not guessing; consider submitting a contribution."}
 
 @app.post("/chat")
 def chat(body: ChatIn, s: Session = Depends(db)):
-    s.add(UsageLog(kind="chat")); s.commit()
+    record_usage(s, "chat")
     r = answer(ENTRIES, body.message, body.dialect)
     cfg = get_settings(s)
     if r["sources"] and os.environ.get("LLM_API_KEY") and cfg["llm_enabled"] == "true":
