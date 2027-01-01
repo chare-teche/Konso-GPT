@@ -7,7 +7,7 @@ import { dayKey } from './progress';
 export type Contribution = { id: string; kind: string; english: string; xonso: string; amharic: string; dialect: string; note: string; at: string };
 export type ReviewRec = { id: string; decision: string; english: string; xonso: string; amharic: string; comment: string; at: string; synced: boolean };
 export type Rec = { id: string; uri: string; word: string; dialect: string; speaker: string; at: string; serverId?: number };
-export type ChatMsg = { me: boolean; text: string; found?: boolean; pages?: number[]; explanation?: string; note?: string; fb?: 'up' | 'down' };
+export type ChatMsg = { me: boolean; text: string; found?: boolean; pages?: number[]; explanation?: string; note?: string; imageUrl?: string; fb?: 'up' | 'down' };
 export type THist = { q: string; from: string; to: string };
 export type State = {
   themeV: number; theme: 'light' | 'dark' | 'system'; dialect: string; apiUrl: string; scale: number;
