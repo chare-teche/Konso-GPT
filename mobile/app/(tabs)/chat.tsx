@@ -11,7 +11,8 @@ const QUICK = ['Hello', 'Thank you', 'Good morning'];
 export default function Chat() {
   const { t, s, set, update, touch } = useApp();
   const [q, setQ] = useState('');
-  const [busy, setBusy] = useState(false);\n  const [imageMode, setImageMode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [imageMode, setImageMode] = useState(false);
   const sc = useRef<ScrollView>(null);
   const toEnd = () => setTimeout(() => sc.current?.scrollToEnd({ animated: true }), 60);
   async function answerFor(text: string): Promise<ChatMsg> {
