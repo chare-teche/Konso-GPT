@@ -166,6 +166,41 @@ def translate(body: TranslateIn, s: Session = Depends(db)):
     res = search(ENTRIES, body.text, body.source, body.dialect, 5)
     return {"results": res, "found": bool(res), "message": None if res else "No dictionary entry found. Not guessing; consider submitting a contribution."}
 
+class ImageIn(BaseModel):
+    prompt: str = Field(min_length=3, max_length=1200)
+    size: str = Field(default="1024x1024", pattern=r"^(1024x1024|1024x1536|1536x1024)$")
+
+@app.post("/images/generate")
+def generate_image(body: ImageIn):
+    """Optional OpenAI-compatible image provider. API credentials remain server-side."""
+    import httpx
+    endpoint = os.environ.get("IMAGE_API_URL", "").strip()
+    key = os.environ.get("IMAGE_API_KEY", "").strip()
+    model = os.environ.get("IMAGE_MODEL", "gpt-image-2.6-flare")
+    if not endpoint or not key:
+        raise HTTPException(503, "Image generation is not configured. Set IMAGE_API_URL, IMAGE_API_KEY and IMAGE_MODEL on the server.")
+    url = endpoint.rstrip("/")
+    if not url.endswith("/images/generations"):
+        url += "/images/generations"
+    try:
+        response = httpx.post(url, timeout=120,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json={"model": model, "prompt": body.prompt, "size": body.size, "n": 1})
+        response.raise_for_status()
+        result = response.json()
+        item = (result.get("data") or [{}])[0]
+        image_url = item.get("url")
+        if not image_url and item.get("b64_json"):
+            image_url = "data:image/png;base64," + item["b64_json"]
+        if not image_url:
+            raise HTTPException(502, "Image provider returned no image.")
+        return {"image_url": image_url, "revised_prompt": item.get("revised_prompt")}
+    except httpx.HTTPStatusError as exc:
+        detail = exc.response.text[:700]
+        raise HTTPException(502, f"Image provider error: {detail}")
+    except httpx.RequestError:
+        raise HTTPException(502, "Could not reach the image provider.")
+
 @app.post("/chat")
 def chat(body: ChatIn, s: Session = Depends(db)):
     s.add(UsageLog(kind="chat")); s.commit()

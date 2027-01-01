@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Text, View, ScrollView, Share, KeyboardAvoidingView, Platform, TextInput, Alert } from 'react-native';
+import { Text, View, ScrollView, Share, KeyboardAvoidingView, Platform, TextInput, Alert, Image } from 'react-native';
 import { Screen, Chip, ChipRow, Btn, IconBtn, CopyBtn, BotAvatar, soon, LISTEN_WHY } from '../../src/ui';
 import { FadeIn, Dots, Skeleton } from '../../src/anim';
 import { useApp, ChatMsg } from '../../src/store';
@@ -12,6 +12,7 @@ export default function Chat() {
   const { t, s, set, update, touch } = useApp();
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [imageMode, setImageMode] = useState(false);
   const sc = useRef<ScrollView>(null);
   const toEnd = () => setTimeout(() => sc.current?.scrollToEnd({ animated: true }), 60);
   async function answerFor(text: string): Promise<ChatMsg> {
@@ -28,6 +29,17 @@ export default function Chat() {
   async function send(raw?: string) {
     const text = (raw ?? q).trim(); if (!text || busy) return;
     setQ(''); touch(); setBusy(true); update((o) => ({ chat: [...o.chat, { me: true, text }] })); toEnd();
+    if (imageMode) {
+      try {
+        const j = await api(s.apiUrl, '/images/generate', { method: 'POST', body: JSON.stringify({ prompt: text, size: '1024x1024' }) });
+        setBusy(false); setImageMode(false);
+        update((o) => ({ chat: [...o.chat, { me: false, text: 'Image created from your prompt.', imageUrl: j.image_url, found: true }] }));
+      } catch (e) {
+        setBusy(false);
+        Alert.alert('Image generation unavailable', e instanceof Error ? e.message : 'Check image-provider setup on the server.');
+      }
+      toEnd(); return;
+    }
     const m = await answerFor(text);
     setBusy(false); update((o) => ({ chat: [...o.chat, m] })); toEnd();
   }
@@ -66,6 +78,7 @@ export default function Chat() {
                     <BotAvatar />
                     <View style={{ flexShrink: 1, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 18, borderTopLeftRadius: 6, padding: 14, gap: 8 }}>
                       <Text selectable style={{ color: t.ink, fontSize: 16 * s.scale }}>{m.text}</Text>
+                      {m.imageUrl ? <Image source={{ uri: m.imageUrl }} resizeMode="cover" style={{ width: 248, height: 248, borderRadius: 16, backgroundColor: t.card2 }} /> : null}
                       {m.found !== undefined ? (<>
                         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}><Chip kind={m.found ? 'wa' : 'ai'} label={m.found ? 'Dictionary · not yet reviewed' : 'Needs confirmation'} /></View>
                         {m.explanation ? <View style={{ gap: 4, backgroundColor: t.card2, borderRadius: 12, padding: 10 }}><Chip kind="ai" label="AI explanation (not verified)" /><Text selectable style={{ color: t.ink }}>{m.explanation}</Text></View> : null}
@@ -93,8 +106,9 @@ export default function Chat() {
           {busy ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><BotAvatar /><View style={{ backgroundColor: t.card, borderRadius: 18, borderWidth: 1, borderColor: t.line, padding: 12, gap: 8, width: 190 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Dots color={t.blue} /><Text style={{ color: t.mute }}>Thinking...</Text></View>{s.apiUrl ? <><Skeleton color={t.line} /><Skeleton color={t.line} width="70%" /></> : null}</View></View> : null}
         </ScrollView>
         <View style={{ marginBottom: 8 }}><ChipRow>{QUICK.map((w) => <Chip key={w} label={w} onPress={() => send(w)} />)}</ChipRow></View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, backgroundColor: t.card2, borderRadius: 28, borderWidth: 1, borderColor: t.accent, paddingLeft: 16, paddingRight: 6, paddingVertical: 6 }}>
-          <TextInput value={q} onChangeText={setQ} placeholder="Type your message..." placeholderTextColor={t.mute} accessibilityLabel="Message" selectionColor={t.accent}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, backgroundColor: t.card2, borderRadius: 28, borderWidth: 1, borderColor: imageMode ? t.blue : t.accent, paddingLeft: 10, paddingRight: 6, paddingVertical: 6 }}>
+          <IconBtn icon="image-outline" label={imageMode ? "Exit image creation" : "Create an image"} variant={imageMode ? "filled" : "tonal"} onPress={() => setImageMode((v) => !v)} />
+          <TextInput value={q} onChangeText={setQ} placeholder={imageMode ? "Describe the image to create..." : "Type your message..."} placeholderTextColor={t.mute} accessibilityLabel="Message" selectionColor={t.accent}
             multiline autoCapitalize="none" style={{ flex: 1, color: t.ink, fontSize: 16, maxHeight: 112, paddingVertical: 8 }} />
           <IconBtn icon="send" label="Send message" variant="filled" disabled={!q.trim()} loading={busy} onPress={() => send()} />
         </View>
