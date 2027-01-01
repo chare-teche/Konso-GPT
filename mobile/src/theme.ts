@@ -1,22 +1,23 @@
-// Konso-GPT design tokens: premium navy, warm orange and gold. Dark is the default.
+// Konso-GPT visual system: obsidian, deep navy, brushed silver and electric blue.
 export const dark = {
   isDark: true as boolean,
-  bg: '#070D1F', card: '#0F1A33', card2: '#16233F', line: '#22335A', ink: '#F5F1E8', mute: '#A8B3CC',
-  accent: '#FF8A1F', onAccent: '#1A0F00', accentSoft: '#3A2410',
-  gold: '#F6C453', blue: '#4C8DFF', blueSoft: '#13264F',
-  okBg: '#12342B', ok: '#7FE0B0', waBg: '#3A3012', wa: '#F6D37A', aiBg: '#3B1F25', ai: '#F6AFA0',
-  hero: '#0B1530',
-  feature: { dict: ['#E8700A', '#1A0F00'], learn: ['#1D4ED8', '#FFFFFF'], chat: ['#6D28D9', '#FFFFFF'], tr: ['#047857', '#FFFFFF'] } as Record<string, string[]>,
-  tint: { chat: ['#17233F', '#FF8A1F'], tr: ['#17233F', '#FF8A1F'], dict: ['#17233F', '#FF8A1F'], learn: ['#17233F', '#FF8A1F'], com: ['#17233F', '#FF8A1F'] } as Record<string, string[]>,
+  bg: '#05070D', card: '#0C1220', card2: '#111B2D', line: '#26364D', ink: '#F3F6FA', mute: '#A5B3C5',
+  accent: '#398BFF', onAccent: '#FFFFFF', accentSoft: '#142B4C',
+  // Kept as a compatibility token for existing screens; this is now brushed silver, not gold.
+  gold: '#C9D4E2', blue: '#4C9BFF', blueSoft: '#102747',
+  okBg: '#12342B', ok: '#7FE0B0', waBg: '#34301E', wa: '#E5D49C', aiBg: '#3B1F25', ai: '#F6AFA0',
+  hero: '#0A1830',
+  feature: { dict: ['#25374D', '#F3F6FA'], learn: ['#174B87', '#FFFFFF'], chat: ['#153A60', '#FFFFFF'], tr: ['#24334A', '#FFFFFF'] } as Record<string, string[]>,
+  tint: { chat: ['#111B2D', '#69AEFF'], tr: ['#111B2D', '#C9D4E2'], dict: ['#111B2D', '#C9D4E2'], learn: ['#111B2D', '#69AEFF'], com: ['#111B2D', '#C9D4E2'] } as Record<string, string[]>,
 };
 export const light: typeof dark = {
   isDark: false,
-  bg: '#FFF8F0', card: '#FFFFFF', card2: '#FBEFE2', line: '#EBD9C4', ink: '#231A12', mute: '#6B5A48',
-  accent: '#B8510D', onAccent: '#FFFFFF', accentSoft: '#FBE3CC',
-  gold: '#8A5A00', blue: '#1D4ED8', blueSoft: '#E3ECFF',
-  okBg: '#E3F1EA', ok: '#1F5A41', waBg: '#FBEBC8', wa: '#7A4E00', aiBg: '#F9DDD3', ai: '#8A2B10',
-  hero: '#B8510D',
-  feature: { dict: ['#E8700A', '#1A0F00'], learn: ['#1D4ED8', '#FFFFFF'], chat: ['#6D28D9', '#FFFFFF'], tr: ['#047857', '#FFFFFF'] },
-  tint: { chat: ['#FBEFE2', '#B8510D'], tr: ['#FBEFE2', '#B8510D'], dict: ['#FBEFE2', '#B8510D'], learn: ['#FBEFE2', '#B8510D'], com: ['#FBEFE2', '#B8510D'] },
+  bg: '#F2F5F9', card: '#FFFFFF', card2: '#E8EEF5', line: '#CAD5E2', ink: '#101A29', mute: '#53657B',
+  accent: '#155FC2', onAccent: '#FFFFFF', accentSoft: '#DCEBFF',
+  gold: '#53657B', blue: '#155FC2', blueSoft: '#DCEBFF',
+  okBg: '#E3F1EA', ok: '#1F5A41', waBg: '#F4EEDB', wa: '#6C581D', aiBg: '#F9DDD3', ai: '#8A2B10',
+  hero: '#DCE8F6',
+  feature: { dict: ['#DCE5F0', '#15263D'], learn: ['#155FC2', '#FFFFFF'], chat: ['#244D7A', '#FFFFFF'], tr: ['#DCE5F0', '#15263D'] },
+  tint: { chat: ['#E8EEF5', '#155FC2'], tr: ['#E8EEF5', '#53657B'], dict: ['#E8EEF5', '#53657B'], learn: ['#E8EEF5', '#155FC2'], com: ['#E8EEF5', '#53657B'] },
 };
 export type Theme = typeof dark;
