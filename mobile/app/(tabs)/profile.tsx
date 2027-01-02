@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen, Card, Btn, Field, Chip } from '../../src/ui';
 import { useApp } from '../../src/store';
+import { Logo } from '../../src/anim';
 import { currentStreak, level, points } from '../../src/progress';
 import { useMetrics } from '../../src/metrics';
 
@@ -16,7 +17,7 @@ export default function Profile() {
       <Card style={{ alignItems: 'center', gap: 6, borderColor: t.gold }}>
         <Text style={{ color: t.gold, fontSize: 16, fontWeight: '700', alignSelf: 'flex-start' }}>User Profile</Text>
         <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: t.accentSoft, borderWidth: 2, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: t.gold, fontSize: 38, fontWeight: '700' }}>{(s.name || s.email || 'K').trim().charAt(0).toUpperCase()}</Text>
+          <Logo size={68} />
         </View>
         <Text style={{ color: t.ink, fontSize: 22, fontWeight: '700' }}>{s.name || 'Konso learner'}</Text>
         <Text style={{ color: t.mute }}>{s.token ? `${s.email} · ${s.role}` : 'Konso Learner · not signed in'}</Text>
