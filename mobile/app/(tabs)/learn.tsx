@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Text, View, Animated } from 'react-native';
+import { Text, View, Animated, ImageBackground } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Chip, Btn, Choice, SectionLabel, Tile, GoldBtn } from '../../src/ui';
