@@ -7,11 +7,11 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, animation: 'fade', lazy: true, sceneStyle: { backgroundColor: t.bg } }}>
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="learn" options={{ title: 'Learn' }} />
-      <Tabs.Screen name="chat" options={{ title: 'Chat' }} />
-      <Tabs.Screen name="translate" options={{ title: 'Translate' }} />
-      <Tabs.Screen name="more" options={{ title: 'More' }} />
-      {['dictionary', 'culture', 'voice', 'notifications', 'favorites', 'progress', 'profile', 'settings', 'about', 'community', 'review', 'lesson'].map((n) => <Tabs.Screen key={n} name={n} options={{ href: null, title: n }} />)}
+      <Tabs.Screen name="dictionary" options={{ title: 'Search' }} />
+      <Tabs.Screen name="chat" options={{ title: 'AI' }} />
+      <Tabs.Screen name="favorites" options={{ title: 'Library' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      {['learn', 'translate', 'more', 'culture', 'voice', 'notifications', 'progress', 'settings', 'about', 'community', 'review', 'lesson'].map((n) => <Tabs.Screen key={n} name={n} options={{ href: null, title: n }} />)}
     </Tabs>
   );
 }
