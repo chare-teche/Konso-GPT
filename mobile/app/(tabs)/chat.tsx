@@ -5,6 +5,7 @@ import { FadeIn, Dots, Skeleton } from '../../src/anim';
 import { useApp, ChatMsg } from '../../src/store';
 import { reply, SOURCE } from '../../src/dictionary';
 import { api } from '../../src/api';
+import { HeritageBanner } from '../../src/HeritageBanner';
 
 const WELCOME: ChatMsg = { me: false, text: 'I’m here to help you learn Afaa Xonso! Ask me about a word in English, Afaa Xonso or Amharic. I answer only from the dictionary and tell you when I cannot find something.' };
 const QUICK = ['Hello', 'Thank you', 'Good morning'];
@@ -53,6 +54,7 @@ export default function Chat() {
   const all = [WELCOME, ...s.chat];
   return (
     <Screen title="AI Chat" sub="Answers always show their source" icon="hardware-chip" scroll={false} right={s.chat.length ? <IconBtn icon="trash-outline" label="Clear conversation" variant="tonal" onPress={clear} /> : undefined}>
+      <HeritageBanner title="Ask Konso-GPT" subtitle="AI support grounded in dictionary entries" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={sc} style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onContentSizeChange={() => sc.current?.scrollToEnd({ animated: false })}>
           {all.map((m, ai) => {
