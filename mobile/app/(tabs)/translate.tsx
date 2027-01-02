@@ -34,7 +34,7 @@ export default function Translate() {
   const text = res[0] ? out(res[0]) : '';
   return (
     <Screen title="Translate" sub="Only from dictionary records. Nothing is invented" icon="swap-horizontal">
-      <HeritageBanner title="Words connect generations" subtitle="Look up meanings from the reviewed dictionary source" />
+      <HeritageBanner title="Words connect generations" subtitle="Look up meanings from the reviewed dictionary source" scene="homes" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Picker label="From" value={from} options={LANGS} onChange={pickFrom} />
         <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}><IconBtn icon="swap-horizontal" label="Swap languages" variant="tonal" onPress={swap} /></Animated.View>
