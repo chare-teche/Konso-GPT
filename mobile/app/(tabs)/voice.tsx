@@ -7,6 +7,7 @@ import { Screen, Card, Chip, ChipRow, Field, Btn, SectionLabel } from '../../src
 import { Pulse, Press } from '../../src/anim';
 import { useApp, Rec } from '../../src/store';
 import { api } from '../../src/api';
+import { HeritageBanner } from '../../src/HeritageBanner';
 
 export const CONSENT = 'I agree that my voice recording and the name I enter may be stored by the Konso-GPT project to build a pronunciation dataset for the Afaa Xonso language. Recordings stay private until a reviewer approves them, and are never published without that approval. I can delete a recording at any time, or delete my account and all my recordings.';
 const BARS = 24;
@@ -62,6 +63,7 @@ export default function Voice() {
   }
   return (
     <Screen title="Voice" icon="mic" sub="Record how a word is said, with your consent">
+      <HeritageBanner title="Preserve every voice" subtitle="Help build a consented Afaa Xonso pronunciation archive" />
       <Btn variant="outline" size="sm" icon="chevron-back" label="Back" onPress={() => router.back()} />
       <Card style={{ gap: 8 }}>
         <Text style={{ color: t.ink, fontWeight: '700' }}>Consent</Text><Text style={{ color: t.mute, fontSize: 13 }}>{CONSENT}</Text>
