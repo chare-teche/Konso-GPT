@@ -3,6 +3,7 @@ import { Text, FlatList, ImageBackground, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen, Chip, ChipRow, SearchField, EntryCard, EmptyState, WordDetail, Fab } from '../../src/ui';
 import { useApp } from '../../src/store';
+import { HeritageBanner } from '../../src/HeritageBanner';
 import { search, Lang, ENTRIES, Entry } from '../../src/dictionary';
 
 const FILTERS: [Lang | 'any', string][] = [['any', 'All'], ['xon', 'Xonso'], ['en', 'English'], ['am', 'Amharic']];
@@ -16,6 +17,7 @@ export default function Dictionary() {
   const res = useMemo(() => search(q, lang, 60), [q, lang]);
   return (
     <Screen title="Dictionary" icon="book" sub={`${ENTRIES.length.toLocaleString()} entries · Karatte · unreviewed extraction`} scroll={false}>
+      <HeritageBanner title="Afaa Xonso Dictionary" subtitle="Search English, Afaa Xonso and Amharic entries" />
       <SearchField value={q} onChangeText={setQ} placeholder="Search a word..." mic />
       <ChipRow>{FILTERS.map(([k, l]) => <Chip key={k} label={l} on={lang === k} onPress={() => setLang(k)} />)}</ChipRow>
       <ChipRow>{['Karatte', 'Faasha', 'Tuuro', 'Xolme'].map((d) => <Chip key={d} label={d === 'Karatte' ? d : `${d} · no data yet`} on={d === 'Karatte'} disabled={d !== 'Karatte'} onPress={() => {}} />)}</ChipRow>
