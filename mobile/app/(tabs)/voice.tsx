@@ -63,7 +63,7 @@ export default function Voice() {
   }
   return (
     <Screen title="Voice" icon="mic" sub="Record how a word is said, with your consent">
-      <HeritageBanner title="Preserve every voice" subtitle="Help build a consented Afaa Xonso pronunciation archive" />
+      <HeritageBanner title="Preserve every voice" subtitle="Help build a consented Afaa Xonso pronunciation archive" scene="terraces" />
       <Btn variant="outline" size="sm" icon="chevron-back" label="Back" onPress={() => router.back()} />
       <Card style={{ gap: 8 }}>
         <Text style={{ color: t.ink, fontWeight: '700' }}>Consent</Text><Text style={{ color: t.mute, fontSize: 13 }}>{CONSENT}</Text>
