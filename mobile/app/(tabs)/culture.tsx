@@ -37,6 +37,15 @@ export default function Culture() {
           </LinearGradient>
         </View>
       </FadeIn>
+      <View style={{ flexDirection: 'row', gap: 9 }}>
+        <View style={{ flex: 1, height: 132, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
+          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_Walled_Village,_Sth_Ethiopia_(52885119186).jpg?width=700' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Konso walled village" />
+        </View>
+        <View style={{ flex: 1, height: 132, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
+          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konzo2.jpg?width=700' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Agricultural terraces in Konso" />
+        </View>
+      </View>
+      <Text style={{ color: t.mute, fontSize: 10.5 }}>Village and terrace photographs: Rod Waddington / MauritsV, Wikimedia Commons, CC BY-SA 2.0. See photo credits.</Text>
       <Card><Text style={{ color: t.ink, lineHeight: 21 }}>The Konso Cultural Landscape in the Konso highlands of Ethiopia is described by UNESCO as a living cultural tradition stretching back 21 generations, more than 400 years, in a dry and demanding environment.</Text></Card>
       {FACTS.map(([ic, title, text], i) => (
         <Card key={title} delay={i * 70} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
