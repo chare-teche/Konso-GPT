@@ -54,7 +54,7 @@ export default function Chat() {
   const all = [WELCOME, ...s.chat];
   return (
     <Screen title="AI Chat" sub="Answers always show their source" icon="hardware-chip" scroll={false} right={s.chat.length ? <IconBtn icon="trash-outline" label="Clear conversation" variant="tonal" onPress={clear} /> : undefined}>
-      <HeritageBanner title="Ask Konso-GPT" subtitle="AI support grounded in dictionary entries" />
+      <HeritageBanner title="Ask Konso-GPT" subtitle="AI support grounded in dictionary entries" scene="walled" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={sc} style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onContentSizeChange={() => sc.current?.scrollToEnd({ animated: false })}>
           {all.map((m, ai) => {
