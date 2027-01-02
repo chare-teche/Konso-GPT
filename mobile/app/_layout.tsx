@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Provider, useApp } from '../src/store';
-import { Logo, go } from '../src/anim';
+import { Logo, go, SlowImageBackground } from '../src/anim';
 import { Onboarding } from '../src/Onboarding';
 
 function Splash({ onDone }: { onDone: () => void }) {
@@ -26,7 +26,7 @@ function Splash({ onDone }: { onDone: () => void }) {
         </Animated.View>
       </View>
       <View style={{ height: '46%' }}>
-        <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+        <SlowImageBackground source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
         <LinearGradient colors={['#05070D', 'rgba(5,7,13,0)', 'rgba(5,7,13,0.88)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFillObject} />
         <View style={{ position: 'absolute', bottom: 28, left: 0, right: 0, alignItems: 'center', gap: 8 }}>
           <ActivityIndicator color="#C9D4E2" size="large" />
