@@ -6,6 +6,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Screen, Card, Chip, ChipRow, EntryCard, EmptyState, Picker, IconBtn, CopyBtn, SectionLabel, WordDetail, Btn, SoonBtn, soon, VOICE_WHY, LISTEN_WHY } from '../../src/ui';
 import { FadeIn, Press, Skeleton, go } from '../../src/anim';
 import { useApp } from '../../src/store';
+import { HeritageBanner } from '../../src/HeritageBanner';
 import { search, Lang, LANG_NAME, Entry, SOURCE } from '../../src/dictionary';
 
 const LANGS: { k: Lang; label: string }[] = [{ k: 'en', label: '🇬🇧 English' }, { k: 'xon', label: '🇪🇹 Afaa Xonso' }, { k: 'am', label: '🇪🇹 አማርኛ' }];
@@ -33,6 +34,7 @@ export default function Translate() {
   const text = res[0] ? out(res[0]) : '';
   return (
     <Screen title="Translate" sub="Only from dictionary records. Nothing is invented" icon="swap-horizontal">
+      <HeritageBanner title="Words connect generations" subtitle="Look up meanings from the reviewed dictionary source" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Picker label="From" value={from} options={LANGS} onChange={pickFrom} />
         <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}><IconBtn icon="swap-horizontal" label="Swap languages" variant="tonal" onPress={swap} /></Animated.View>

@@ -1,9 +1,9 @@
-import { Image, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Screen, Card, Btn } from '../../src/ui';
-import { FadeIn } from '../../src/anim';
+import { FadeIn, SlowImage } from '../../src/anim';
 import { useApp } from '../../src/store';
 
 const URL = 'https://whc.unesco.org/en/list/1333';
@@ -21,7 +21,7 @@ export default function Culture() {
       <Btn variant="outline" size="sm" icon="chevron-back" label="Back" onPress={() => router.back()} />
       <FadeIn>
         <View style={{ height: 190, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Stone houses in a Konso village" />
+          <SlowImage source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Stone houses in a Konso village" />
           <LinearGradient colors={['rgba(7,13,31,0)', 'rgba(7,13,31,0.92)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14 }}>
             <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>Konso Cultural Landscape</Text>
             <Text style={{ color: t.gold, fontSize: 12.5, fontWeight: '600' }}>UNESCO World Heritage Site · inscribed 2011</Text>
@@ -30,7 +30,7 @@ export default function Culture() {
       </FadeIn>
       <FadeIn>
         <View style={{ height: 176, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_houses_in_a_Konso_village,_Ethiopia.jpg?width=1000' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Traditional houses in a Konso village, Ethiopia" />
+          <SlowImage source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_houses_in_a_Konso_village,_Ethiopia.jpg?width=1000' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Traditional houses in a Konso village, Ethiopia" />
           <LinearGradient colors={['rgba(4,8,18,0)', 'rgba(4,8,18,0.88)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12 }}>
             <Text style={{ color: '#fff', fontWeight: '700' }}>Traditional Konso homes</Text>
             <Text style={{ color: '#E4C66E', fontSize: 11 }}>Wikimedia Commons · CC BY-SA 4.0</Text>
@@ -39,10 +39,10 @@ export default function Culture() {
       </FadeIn>
       <View style={{ flexDirection: 'row', gap: 9 }}>
         <View style={{ flex: 1, height: 132, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_Walled_Village,_Sth_Ethiopia_(52885119186).jpg?width=700' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Konso walled village" />
+          <SlowImage source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_Walled_Village,_Sth_Ethiopia_(52885119186).jpg?width=700' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Konso walled village" />
         </View>
         <View style={{ flex: 1, height: 132, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konzo2.jpg?width=700' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Agricultural terraces in Konso" />
+          <SlowImage source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konzo2.jpg?width=700' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Agricultural terraces in Konso" />
         </View>
       </View>
       <Text style={{ color: t.mute, fontSize: 10.5 }}>Village and terrace photographs: Rod Waddington / MauritsV, Wikimedia Commons, CC BY-SA 2.0. See photo credits.</Text>
