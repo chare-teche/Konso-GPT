@@ -21,10 +21,19 @@ export default function Culture() {
       <Btn variant="outline" size="sm" icon="chevron-back" label="Back" onPress={() => router.back()} />
       <FadeIn>
         <View style={{ height: 190, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-          <Image source={require('../../assets/photos/huts-group.jpg')} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Stone houses in a Konso village" />
+          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Stone houses in a Konso village" />
           <LinearGradient colors={['rgba(7,13,31,0)', 'rgba(7,13,31,0.92)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14 }}>
             <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>Konso Cultural Landscape</Text>
             <Text style={{ color: t.gold, fontSize: 12.5, fontWeight: '600' }}>UNESCO World Heritage Site · inscribed 2011</Text>
+          </LinearGradient>
+        </View>
+      </FadeIn>
+      <FadeIn>
+        <View style={{ height: 176, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
+          <Image source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_houses_in_a_Konso_village,_Ethiopia.jpg?width=1000' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Traditional houses in a Konso village, Ethiopia" />
+          <LinearGradient colors={['rgba(4,8,18,0)', 'rgba(4,8,18,0.88)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12 }}>
+            <Text style={{ color: '#fff', fontWeight: '700' }}>Traditional Konso homes</Text>
+            <Text style={{ color: '#E4C66E', fontSize: 11 }}>Wikimedia Commons · CC BY-SA 4.0</Text>
           </LinearGradient>
         </View>
       </FadeIn>
@@ -35,7 +44,7 @@ export default function Culture() {
           <View style={{ flex: 1 }}><Text style={{ color: t.ink, fontWeight: '700', fontSize: 15.5 }}>{title}</Text><Text style={{ color: t.mute, fontSize: 13.5, lineHeight: 19, marginTop: 2 }}>{text}</Text></View>
         </Card>
       ))}
-      <Text style={{ color: t.mute, fontSize: 12 }}>Source: UNESCO World Heritage Centre, “Konso Cultural Landscape” (paraphrased). Photos are illustrations. The community is invited to review and extend this page.</Text>
+      <Text style={{ color: t.mute, fontSize: 12 }}>Source: UNESCO World Heritage Centre, “Konso Cultural Landscape” (paraphrased). Photograph: JosepMGracia, Wikimedia Commons, CC BY-SA 4.0. Additional cultural photographs are credited in the app’s photo credits. The community is invited to review and extend this page.</Text>
       <Btn icon="open-outline" variant="secondary" label="Read more on UNESCO" onPress={() => Linking.openURL(URL)} />
     </Screen>
   );
