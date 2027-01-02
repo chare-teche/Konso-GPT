@@ -21,8 +21,8 @@ export function Screen({ title, sub, children, scroll = true, right, icon }: { t
       <FadeIn y={-6} style={{ paddingHorizontal: 20, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {icon ? <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={24} color={t.gold} /></View> : null}
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: '700', color: t.ink }}>{title}</Text>
-          {sub ? <Text style={{ color: t.mute, marginTop: 2, fontSize: 14 }}>{sub}</Text> : null}
+          <Text accessibilityRole="header" style={{ fontSize: 27, fontWeight: '800', color: t.ink, letterSpacing: -0.45 }}>{title}</Text>
+          {sub ? <Text style={{ color: t.mute, marginTop: 2, fontSize: 13, letterSpacing: 0.15 }}>{sub}</Text> : null}
         </View>
         {right}
       </FadeIn>
@@ -32,7 +32,7 @@ export function Screen({ title, sub, children, scroll = true, right, icon }: { t
 }
 export function Card({ children, style, delay = 0, bg }: { children: React.ReactNode; style?: object; delay?: number; bg?: string }) {
   const { t } = useApp();
-  return <FadeIn delay={delay}><View style={[{ backgroundColor: bg || t.card, borderColor: t.line, borderWidth: 1, borderRadius: 18, padding: 16 }, style]}>{children}</View></FadeIn>;
+  return <FadeIn delay={delay}><View style={[{ backgroundColor: bg || t.card, borderColor: t.line, borderWidth: 1, borderRadius: 20, padding: 16, shadowColor: '#000000', shadowOpacity: t.isDark ? 0.22 : 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 }, style]}>{children}</View></FadeIn>;
 }
 export function SectionLabel({ c }: { c: string }) {
   const { t } = useApp();
@@ -55,12 +55,12 @@ export function Btn({ label, onPress, ghost, variant, size = 'md', icon, loading
   const { t } = useApp();
   const v: Variant = selected ? 'selected' : variant || (ghost ? 'outline' : 'primary');
   const off = !!disabled || !!loading; const sm = size === 'sm';
-  const pal = { primary: [t.accent, t.onAccent, t.accent], secondary: [t.accentSoft, t.accent, t.accentSoft], outline: ['transparent', t.ink, t.line], selected: [t.accentSoft, t.accent, t.accent], danger: ['transparent', t.ai, t.ai] }[v];
+  const pal = { primary: [t.gold, '#07101E', t.gold], secondary: [t.accentSoft, t.accent, t.accentSoft], outline: ['transparent', t.ink, t.line], selected: [t.accentSoft, t.blue, t.blue], danger: ['transparent', t.ai, t.ai] }[v];
   const bg = disabled ? t.card2 : pal[0]; const fg = disabled ? t.mute : pal[1]; const bd = disabled ? t.line : pal[2];
   return (
     <Press onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off, busy: !!loading, selected: !!selected }}
       android_ripple={{ color: t.accentSoft }}
-      style={{ minHeight: sm ? 40 : 48, borderRadius: sm ? 12 : 14, paddingHorizontal: sm ? 14 : 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: bg, borderWidth: 1, borderColor: bd, opacity: loading ? 0.85 : 1 }}>
+      style={{ minHeight: sm ? 42 : 50, borderRadius: sm ? 13 : 16, paddingHorizontal: sm ? 14 : 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: bg, borderWidth: 1, borderColor: bd, opacity: loading ? 0.85 : 1 }}>
       {loading ? <ActivityIndicator size="small" color={fg} /> : icon ? <Ionicons name={icon} size={18} color={fg} /> : selected ? <Ionicons name="checkmark" size={18} color={fg} /> : null}
       <Text style={{ color: fg, fontWeight: '600', fontSize: sm ? 14 : 15 }}>{label}</Text>
     </Press>
