@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { View, Text, ScrollView, Image, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, Text, ScrollView, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useApp } from './store';
 import { Btn, Field } from './ui';
-import { FadeIn, Logo } from './anim';
+import { FadeIn, Logo, SlowImageBackground } from './anim';
 
 const SLIDES: { items: [keyof typeof Ionicons.glyphMap, string][]; title: string; body: string }[] = [
   { title: 'Our Language, Our Heritage, Our Pride.', body: 'Search, translate and learn Afaa Xonso from the 2022 English–Afaa Xonso–Amharic School Dictionary.', items: [['book', 'Learn the Konso language'], ['chatbubbles', 'Translate and chat with the dictionary'], ['business', 'Explore our culture']] },
@@ -21,7 +21,7 @@ export function Onboarding({ onDone }: { onDone: (name: string) => void }) {
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: t.bg }}>
       <View style={{ height: 250 }}>
-        <Image source={require('../assets/photos/huts-hero.jpg')} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Stone houses in a Konso village" />
+        <SlowImageBackground source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityLabel="Documentary photograph of traditional houses in a Konso village" />
         <LinearGradient colors={['rgba(7,13,31,0.25)', 'rgba(7,13,31,0.05)', t.bg]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <SafeAreaView edges={['top']} style={{ position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', paddingTop: 10 }}>
           <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: t.hero, borderWidth: 1.5, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}><Logo size={56} /></View>
