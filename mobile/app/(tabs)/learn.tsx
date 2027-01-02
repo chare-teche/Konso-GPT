@@ -38,7 +38,7 @@ export default function Learn() {
   }
   return (
     <Screen title="Learn" icon="school" sub="Draft lessons built from dictionary entries">
-      <HeritageBanner title="Learn Afaa Xonso" subtitle="Build vocabulary and keep our language alive" />
+      <HeritageBanner title="Learn Afaa Xonso" subtitle="Build vocabulary and keep our language alive" scene="terraces" />
       <Card style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ color: t.ink, fontSize: 18, fontWeight: '700' }}>Your Progress</Text>
