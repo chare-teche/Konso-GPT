@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, PressableProps, View, ViewStyle, StyleProp } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, PressableProps, View, ViewStyle, StyleProp, ImageBackground, ImageBackgroundProps, ImageSourcePropType, ImageStyle } from 'react-native';
 
 // Reduced motion: when the Android "remove animations" setting is on, every animation here jumps to its end state.
 let REDUCED = false;
@@ -74,8 +74,47 @@ export function Bar({ value, color, track }: { value: number; color: string; tra
 }
 export function Logo({ size = 56 }: { size?: number; light?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => { go(v, 1, { spring: true }); }, []);
-  return <Animated.Image accessibilityLabel="Konso-GPT logo" resizeMode="contain" source={require('../assets/brand/logo.png')} style={{ width: size * 1.02, height: size, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }} />;
+  const glow = useRef(new Animated.Value(0.25)).current;
+  useEffect(() => {
+    go(v, 1, { spring: true });
+    if (REDUCED) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(glow, { toValue: 0.85, duration: 1500, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 0.25, duration: 1500, useNativeDriver: true }),
+    ]));
+    loop.start(); return () => loop.stop();
+  }, []);
+  return (
+    <View style={{ width: size * 1.12, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', width: size * 0.88, height: size * 0.88, borderRadius: size, backgroundColor: '#167BFF', opacity: glow, transform: [{ scale: 1.08 }] }} />
+      <Animated.Image accessibilityLabel="Konso-GPT logo" resizeMode="contain" source={require('../assets/brand/logo.png')} style={{ width: size * 1.02, height: size, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }} />
+    </View>
+  );
+}
+const AnimatedImageBackground = Animated.createAnimatedComponent(ImageBackground);
+export function SlowImageBackground(props: ImageBackgroundProps) {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (REDUCED) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(scale, { toValue: 1.045, duration: 7000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1, duration: 7000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start(); return () => loop.stop();
+  }, []);
+  return <AnimatedImageBackground {...props} style={[props.style, { transform: [{ scale }] }]} />;
+}
+export function SlowImage({ source, style, resizeMode = 'cover', accessibilityLabel }: { source: ImageSourcePropType; style?: StyleProp<ImageStyle>; resizeMode?: 'cover' | 'contain' | 'stretch' | 'repeat' | 'center'; accessibilityLabel?: string }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (REDUCED) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(scale, { toValue: 1.04, duration: 6500, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1, duration: 6500, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start(); return () => loop.stop();
+  }, []);
+  return <Animated.Image accessibilityLabel={accessibilityLabel} source={source} resizeMode={resizeMode} style={[style, { transform: [{ scale }] }]} />;
 }
 export function Flip({ flipped, front, back, height = 170 }: { flipped: boolean; front: React.ReactNode; back: React.ReactNode; height?: number }) {
   const v = useRef(new Animated.Value(0)).current;
