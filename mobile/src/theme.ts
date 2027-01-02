@@ -1,20 +1,19 @@
-// Konso-GPT visual system: obsidian, deep navy, brushed silver and electric blue.
+// Konso-GPT premium visual system: midnight navy, electric blue, brushed silver and heritage gold.
 export const dark = {
   isDark: true as boolean,
-  bg: '#05070D', card: '#0C1220', card2: '#111B2D', line: '#26364D', ink: '#F3F6FA', mute: '#A5B3C5',
-  accent: '#398BFF', onAccent: '#FFFFFF', accentSoft: '#142B4C',
-  // Kept as a compatibility token for existing screens; this is now brushed silver, not gold.
-  gold: '#C9D4E2', blue: '#4C9BFF', blueSoft: '#102747',
-  okBg: '#12342B', ok: '#7FE0B0', waBg: '#34301E', wa: '#E5D49C', aiBg: '#3B1F25', ai: '#F6AFA0',
-  hero: '#0A1830',
-  feature: { dict: ['#25374D', '#F3F6FA'], learn: ['#174B87', '#FFFFFF'], chat: ['#153A60', '#FFFFFF'], tr: ['#24334A', '#FFFFFF'] } as Record<string, string[]>,
-  tint: { chat: ['#111B2D', '#69AEFF'], tr: ['#111B2D', '#C9D4E2'], dict: ['#111B2D', '#C9D4E2'], learn: ['#111B2D', '#69AEFF'], com: ['#111B2D', '#C9D4E2'] } as Record<string, string[]>,
+  bg: '#040812', card: '#0A1425', card2: '#101F35', line: '#233B5A', ink: '#F5F7FC', mute: '#A9B8CC',
+  accent: '#167BFF', onAccent: '#FFFFFF', accentSoft: '#102D50',
+  gold: '#F5C84C', blue: '#39A5FF', blueSoft: '#102D50',
+  okBg: '#12342B', ok: '#7FE0B0', waBg: '#3B3015', wa: '#F5D77B', aiBg: '#3B1F25', ai: '#F6AFA0',
+  hero: '#071B36',
+  feature: { dict: ['#102D50', '#F5F7FC'], learn: ['#123F76', '#FFFFFF'], chat: ['#102F55', '#FFFFFF'], tr: ['#152C48', '#FFFFFF'] } as Record<string, string[]>,
+  tint: { chat: ['#101F35', '#69AEFF'], tr: ['#101F35', '#C9D4E2'], dict: ['#101F35', '#C9D4E2'], learn: ['#101F35', '#69AEFF'], com: ['#101F35', '#C9D4E2'] } as Record<string, string[]>,
 };
 export const light: typeof dark = {
   isDark: false,
-  bg: '#F2F5F9', card: '#FFFFFF', card2: '#E8EEF5', line: '#CAD5E2', ink: '#101A29', mute: '#53657B',
+  bg: '#F2F5FA', card: '#FFFFFF', card2: '#E9EFF7', line: '#CFD9E6', ink: '#101A29', mute: '#53657B',
   accent: '#155FC2', onAccent: '#FFFFFF', accentSoft: '#DCEBFF',
-  gold: '#53657B', blue: '#155FC2', blueSoft: '#DCEBFF',
+  gold: '#946B00', blue: '#155FC2', blueSoft: '#DCEBFF',
   okBg: '#E3F1EA', ok: '#1F5A41', waBg: '#F4EEDB', wa: '#6C581D', aiBg: '#F9DDD3', ai: '#8A2B10',
   hero: '#DCE8F6',
   feature: { dict: ['#DCE5F0', '#15263D'], learn: ['#155FC2', '#FFFFFF'], chat: ['#244D7A', '#FFFFFF'], tr: ['#DCE5F0', '#15263D'] },

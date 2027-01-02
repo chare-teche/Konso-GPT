@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Text, FlatList } from 'react-native';
+import { Text, FlatList, ImageBackground, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen, Chip, ChipRow, SearchField, EntryCard, EmptyState, WordDetail, Fab } from '../../src/ui';
 import { useApp } from '../../src/store';

@@ -3,7 +3,7 @@ import { Alert, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Btn, Choice, Sheet } from '../../src/ui';
-import { Press } from '../../src/anim';
+import { Press, Logo } from '../../src/anim';
 import { useApp } from '../../src/store';
 
 type N = keyof typeof Ionicons.glyphMap;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Text, View, ScrollView } from 'react-native';
+import { Text, View, ScrollView, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,7 +62,7 @@ export default function Home() {
 
           <FadeIn delay={150}>
             <Press onPress={() => router.push('/dictionary' as never)} accessibilityRole="button" accessibilityLabel="Open today's phrase" style={{ borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-              <LinearGradient colors={['#102746', '#0B1424', '#101A2B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 19, minHeight: 164, justifyContent: 'space-between' }}>
+              <ImageBackground source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konso_village_in_the_Cultural_Landscape_of_Konso.jpg?width=1400' }} imageStyle={{ borderRadius: 24 }} resizeMode="cover"><LinearGradient colors={['rgba(4,8,18,0.55)', 'rgba(4,8,18,0.92)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 19, minHeight: 164, justifyContent: 'space-between' }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                     <Ionicons name="sparkles-outline" size={16} color="#78B7FF" />
@@ -77,7 +77,7 @@ export default function Home() {
                     <Text style={{ color: '#91A6C0', fontSize: 11, marginTop: 7 }}>Dictionary source · p. {phrase.g} · review status shown in details</Text>
                   </View>
                 ) : <Text style={{ color: '#F4F7FB', fontSize: 18, marginTop: 22 }}>Explore the dictionary</Text>}
-              </LinearGradient>
+              </LinearGradient></ImageBackground>
             </Press>
           </FadeIn>
 
